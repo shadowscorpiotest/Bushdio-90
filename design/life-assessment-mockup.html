@@ -1,0 +1,1352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Life Assessment Dashboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: phone = one column with bottom tabs; iPad portrait = icon rail + 2 columns; iPad landscape = sidebar + 3 columns, like the reference. */
+:root {
+  --font-display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --bg: #f6f1f6;
+  --glow-a: #fde8da;
+  --glow-b: #e4dafb;
+  --streak: rgba(255, 255, 255, .34);
+  --card: rgba(255, 255, 255, .62);
+  --card-solid: #fdfbfe;
+  --card-line: rgba(255, 255, 255, .9);
+  --surface-2: #f4f0f8;
+  --line: #e9e1f1;
+  --track: rgba(106, 90, 224, .12);
+  --ink: #1d1b33;
+  --ink-2: #5d5a78;
+  --ink-3: #9a95b2;
+  --brand: #6a5ae0;
+  --brand-2: #b48ef0;
+  --brand-soft: #ece7fd;
+  --pill: #2c2a74;
+  --pill-ink: #ffffff;
+  --on-accent: #ffffff;
+  --good: #2b9668;
+  --warn: #c27a22;
+  --scrim: rgba(40, 28, 72, .34);
+  --tab: rgba(253, 251, 254, .84);
+
+  --uni: #4f54c8;
+  --ielts: #1d93a9;
+  --gym: #cf5c98;
+  --cali: #2a9b82;
+  --habits: #7b59d2;
+  --goals: #b5832c;
+  --well: #57964f;
+
+  --sky-1: #fde4d2;
+  --sky-2: #e6dcfa;
+  --sun: #fff4cf;
+  --hill: #d2c4e6;
+  --city: #f0e2d6;
+  --dome: #d88c69;
+  --cypress: #5f7d5b;
+  --stone: #f4ece5;
+  --stone-line: #e1d4ca;
+  --lemon: #f1cc48;
+  --leafc: #6e9952;
+
+  --shadow: 0 1px 1px rgba(60, 40, 110, .04), 0 18px 40px -24px rgba(70, 50, 130, .36);
+  --shadow-lg: 0 30px 70px -30px rgba(50, 30, 100, .45);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14121e; --glow-a: #2b1f3b; --glow-b: #1d2447; --streak: rgba(255, 255, 255, .025);
+    --card: rgba(36, 32, 56, .66); --card-solid: #211e32; --card-line: rgba(255, 255, 255, .07);
+    --surface-2: #2a2640; --line: #302c47; --track: rgba(255, 255, 255, .09);
+    --ink: #f2effb; --ink-2: #bbb6d4; --ink-3: #807b9e;
+    --brand: #9d90ff; --brand-2: #d2abff; --brand-soft: #2b2650; --pill: #9d90ff; --pill-ink: #15131f;
+    --on-accent: #15131f; --good: #5fcb9b; --warn: #e8ab5c; --scrim: rgba(0, 0, 0, .58); --tab: rgba(28, 25, 43, .88);
+    --uni: #9195ff; --ielts: #4fc4d7; --gym: #f08cbc; --cali: #5bcfae; --habits: #b297ff; --goals: #e3b45e; --well: #8fcc83;
+    --sky-1: #3b2c5e; --sky-2: #161c45; --sun: #efe6c6; --hill: #2c2649; --city: #3a3352; --dome: #9b5b46; --cypress: #263c2d;
+    --stone: #2c2840; --stone-line: #3c3756; --lemon: #d8b13b; --leafc: #426a3a;
+    --shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 18px 40px -22px rgba(0, 0, 0, .75);
+    --shadow-lg: 0 30px 70px -30px rgba(0, 0, 0, .8);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14121e; --glow-a: #2b1f3b; --glow-b: #1d2447; --streak: rgba(255, 255, 255, .025);
+  --card: rgba(36, 32, 56, .66); --card-solid: #211e32; --card-line: rgba(255, 255, 255, .07);
+  --surface-2: #2a2640; --line: #302c47; --track: rgba(255, 255, 255, .09);
+  --ink: #f2effb; --ink-2: #bbb6d4; --ink-3: #807b9e;
+  --brand: #9d90ff; --brand-2: #d2abff; --brand-soft: #2b2650; --pill: #9d90ff; --pill-ink: #15131f;
+  --on-accent: #15131f; --good: #5fcb9b; --warn: #e8ab5c; --scrim: rgba(0, 0, 0, .58); --tab: rgba(28, 25, 43, .88);
+  --uni: #9195ff; --ielts: #4fc4d7; --gym: #f08cbc; --cali: #5bcfae; --habits: #b297ff; --goals: #e3b45e; --well: #8fcc83;
+  --sky-1: #3b2c5e; --sky-2: #161c45; --sun: #efe6c6; --hill: #2c2649; --city: #3a3352; --dome: #9b5b46; --cypress: #263c2d;
+  --stone: #2c2840; --stone-line: #3c3756; --lemon: #d8b13b; --leafc: #426a3a;
+  --shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 18px 40px -22px rgba(0, 0, 0, .75);
+  --shadow-lg: 0 30px 70px -30px rgba(0, 0, 0, .8);
+  color-scheme: dark;
+}
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; }
+h1, h2, h3, p, blockquote { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 8px; }
+.ic { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.soft { color: var(--ink-2); }
+.small { font-size: 12.5px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+.bgfx {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(70% 45% at 95% -5%, var(--glow-a), transparent 70%),
+    radial-gradient(55% 40% at -10% 25%, var(--glow-b), transparent 70%),
+    radial-gradient(60% 50% at 60% 115%, var(--glow-b), transparent 70%),
+    repeating-linear-gradient(118deg, transparent 0 140px, var(--streak) 140px 210px, transparent 210px 320px);
+}
+
+/* ---------- shell ---------- */
+.app { position: relative; z-index: 1; display: flex; gap: 20px; min-height: 100vh;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.main { flex: 1; min-width: 0; padding-block: 14px calc(108px + env(safe-area-inset-bottom, 0px)); }
+
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.top-text { min-width: 0; }
+.eyebrow { font-size: 10.5px; letter-spacing: .32em; text-transform: uppercase; color: var(--ink-2); font-weight: 500; display: flex; align-items: center; gap: 10px; }
+.top .eyebrow::before, .top .eyebrow::after { content: ""; width: 26px; height: 1px; background: var(--ink-3); opacity: .7; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(36px, 7.4vw, 60px); line-height: .98; letter-spacing: -.01em; margin-top: 8px; text-wrap: balance; }
+h1 .h1-x { display: none; }
+.tagline { font-size: 9.5px; letter-spacing: .3em; text-transform: uppercase; color: var(--ink-2); margin-top: 10px; }
+.top-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--card-line); font-size: 12.5px; color: var(--ink-2); box-shadow: var(--shadow); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.chip .ic { width: 15px; height: 15px; }
+.chip.sample { color: var(--brand); background: var(--brand-soft); border-color: transparent; box-shadow: none; font-weight: 600; }
+.icon-btn { width: 32px; height: 32px; padding: 0; justify-content: center; }
+.arch { width: 86px; flex: 0 0 auto; }
+.arch svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 12px 20px rgba(80, 50, 120, .16)); }
+.tab-head { display: none; margin-bottom: 16px; }
+.tab-head h1 { font-size: 40px; }
+
+/* ---------- grid ---------- */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.card { min-width: 0; background: var(--card); border: 1px solid var(--card-line); border-radius: 22px; box-shadow: var(--shadow); padding: 18px;
+  backdrop-filter: blur(16px) saturate(1.15); -webkit-backdrop-filter: blur(16px) saturate(1.15); }
+.hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.hd h2 { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 1.1; display: flex; align-items: center; gap: 10px; text-wrap: balance; }
+.hd h2 .ic { width: 22px; height: 22px; color: var(--brand); stroke-width: 1.6; }
+.link { color: var(--brand); font-weight: 600; font-size: 12.5px; padding: 6px 0; }
+.pill { font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--brand-soft); color: var(--brand); }
+.foot { margin-top: 10px; font-size: 11.5px; color: var(--ink-3); }
+
+.bar { display: block; position: relative; height: 5px; border-radius: 99px; background: var(--track); }
+.bar i { display: block; height: 100%; border-radius: inherit; background: var(--c, var(--brand)); transition: width .4s; }
+.bar em { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 2px; background: var(--ink-2); transform: translateX(-1px); }
+
+.src { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+.src.m { background: var(--c, var(--ink-2)); }
+.src.s { border: 1.5px solid var(--c, var(--ink-2)); }
+.src.g { border-radius: 2px; border: 1.5px solid var(--c, var(--ink-2)); background: linear-gradient(var(--c, var(--ink-2)) 0 0) bottom / 100% 50% no-repeat; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--ink-3); --c: var(--ink-3); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* ---------- life score ---------- */
+.score-body { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.score-ring { position: relative; width: 168px; height: 168px; display: grid; place-items: center; border-radius: 50%; flex: 0 0 auto; }
+.score-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.score-in { position: relative; display: flex; flex-direction: column; align-items: center; }
+.score-num { font-family: var(--font-display); font-weight: 600; font-size: 60px; line-height: .9; letter-spacing: -.02em; }
+.score-num small { font-size: 26px; margin-left: 1px; }
+.status { margin-top: 8px; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; padding: 4px 10px; border-radius: 99px; color: var(--st); background: color-mix(in srgb, var(--st) 14%, transparent); }
+.score-side { flex: 1; min-width: 120px; display: grid; gap: 4px; }
+.delta { font-weight: 600; font-size: 22px; color: var(--st); display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+.delta span { font-size: 12px; font-weight: 500; color: var(--ink-2); }
+.spark { width: 100%; max-width: 210px; height: auto; display: block; }
+.spark-l { display: flex; justify-content: space-between; max-width: 210px; font-size: 10.5px; color: var(--ink-3); }
+.assess-cta { margin-top: 16px; width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-weight: 600; font-size: 13.5px; }
+.assess-cta .ic:last-child { margin-left: auto; width: 16px; height: 16px; }
+.assess-cta.done { color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
+
+/* ---------- radar ---------- */
+.radar svg { width: 100%; max-width: 400px; height: auto; display: block; margin: -6px auto 0; overflow: visible; }
+.radar .rl { cursor: pointer; }
+.radar .rl text.n { font-size: 11.5px; fill: var(--ink-2); font-family: var(--font-ui); }
+.radar .rl text.v { font-size: 17px; font-weight: 700; fill: var(--ink); font-family: var(--font-display); }
+.radar .rl:hover text.v, .radar .rl:focus-visible text.v { fill: var(--brand); }
+.radar .rl:focus { outline: none; }
+.radar .rl:focus-visible text.n { text-decoration: underline; }
+.radar-key { display: flex; justify-content: center; gap: 16px; font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }
+.radar-key span { display: inline-flex; align-items: center; gap: 6px; }
+.radar-key i { width: 18px; height: 0; border-top: 2px solid var(--brand); }
+.radar-key i.prev { border-top: 2px dashed var(--ink-3); }
+
+/* ---------- insights ---------- */
+.ins li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.ins li:last-child { border-bottom: 0; }
+.ins .ic { width: 20px; height: 20px; padding: 3px; border-radius: 50%; color: var(--on-accent); stroke-width: 2.4; margin-top: 1px; }
+.ins li.ok .ic { background: var(--good); }
+.ins li.att .ic { background: var(--warn); }
+.focus { margin-top: 12px; width: 100%; display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 16px; text-align: left;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 15%, var(--card-solid)), color-mix(in srgb, var(--brand-2) 14%, var(--card-solid)));
+  border: 1px solid color-mix(in srgb, var(--brand) 22%, transparent); }
+.focus-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--card-solid); color: var(--brand); flex: 0 0 auto; }
+.focus-ic .ic { width: 24px; height: 24px; }
+.focus-t { min-width: 0; display: grid; gap: 1px; }
+.focus-l { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--brand); }
+.focus strong { font-size: 15px; }
+.focus-s { font-size: 12px; color: var(--ink-2); }
+
+/* ---------- domain cards ---------- */
+.dcards { display: grid; grid-auto-flow: column; grid-auto-columns: min(80%, 300px); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: none; }
+.dcards::-webkit-scrollbar { display: none; }
+.dcard { scroll-snap-align: start; display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: var(--card-solid); border: 1px solid var(--line); text-align: left; box-shadow: var(--shadow); transition: transform .15s; }
+.dcard:active { transform: scale(.985); }
+.dc-top { position: relative; display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px; min-height: 76px; overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 24%, var(--card-solid)), color-mix(in srgb, var(--c) 6%, var(--card-solid))); }
+.dc-wm { position: absolute; right: 54px; bottom: -46px; color: var(--c); opacity: .09; }
+.dc-wm .ic { width: 92px; height: 92px; stroke-width: 1.1; }
+.dc-ic { position: relative; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--card-solid); color: var(--c); flex: 0 0 auto; }
+.dc-name { position: relative; font-family: var(--font-display); font-weight: 600; font-size: 22px; flex: 1; min-width: 0; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dc-ring { position: relative; width: 52px; height: 52px; flex: 0 0 auto; display: grid; place-items: center; }
+.dc-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dc-ring b { position: relative; font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+.dc-list { display: grid; gap: 11px; padding: 14px 14px 10px; }
+.dc-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 8px; row-gap: 5px; }
+.dc-k { color: var(--ink-2); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dc-v { font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dc-v small, .ml-v small, .pm-top strong small { font-weight: 500; color: var(--ink-3); font-size: 11px; margin-left: 2px; font-family: var(--font-ui); }
+.dc-row .bar { grid-column: 1 / -1; height: 4px; }
+.dc-foot { margin-top: auto; padding: 0 14px 13px; font-size: 11.5px; color: var(--ink-3); display: flex; justify-content: space-between; gap: 8px; }
+.dc-foot b { color: var(--good); font-weight: 600; }
+.dc-foot b.down { color: var(--warn); }
+
+/* ---------- domain list (phone) ---------- */
+.dlist { display: grid; gap: 8px; }
+.dl { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: var(--card-solid); border: 1px solid var(--line); text-align: left; }
+.dl-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); }
+.dl-n { display: grid; gap: 7px; font-weight: 600; }
+.dl-s { font-family: var(--font-display); font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; line-height: 1; }
+.dl-s small { display: block; font-family: var(--font-ui); font-size: 11px; font-weight: 600; color: var(--good); margin-top: 3px; }
+.dl-s small.down { color: var(--warn); }
+.dl .ic.chev { width: 16px; height: 16px; color: var(--ink-3); }
+
+/* ---------- goals ---------- */
+.goals { position: relative; display: grid; gap: 10px; padding-left: 20px; }
+.goals::before { content: ""; position: absolute; left: 4px; top: 18px; bottom: 18px; width: 1.5px; background: var(--line); }
+.goals li { position: relative; }
+.goals li::before { content: ""; position: absolute; left: -20px; top: 50%; width: 9px; height: 9px; margin-top: -5px; border-radius: 50%; border: 1.5px solid var(--ink-3); background: var(--card-solid); }
+.goal { width: 100%; display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 15px; background: var(--card-solid); border: 1px solid var(--line); text-align: left; }
+.g-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); flex: 0 0 auto; }
+.g-main { flex: 1; min-width: 0; display: grid; gap: 7px; }
+.g-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.g-top strong { font-size: 13.5px; font-weight: 600; min-width: 0; }
+.g-due { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+.bar.lg { height: 7px; }
+.g-sub { display: flex; justify-content: space-between; gap: 2px 8px; font-size: 11.5px; color: var(--ink-2); flex-wrap: wrap; }
+.ok { color: var(--good); }
+.att { color: var(--warn); }
+
+/* ---------- habits ---------- */
+.hgrid { display: none; }
+.hg-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 32px); align-items: center; gap: 1px; padding: 2px 0; border-bottom: 1px solid var(--line); }
+.hg-row:last-child { border-bottom: 0; }
+.hg-head { font-size: 10.5px; color: var(--ink-3); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.hg-head span { text-align: center; line-height: 1.2; }
+.hg-head span:first-child { text-align: left; }
+.hg-head small { display: block; font-size: 10px; }
+.hg-head .today { color: var(--brand); font-weight: 700; }
+.hg-name { display: flex; align-items: center; gap: 8px; font-size: 12.5px; min-width: 0; }
+.hg-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hg-name .ic { width: 17px; height: 17px; color: var(--ink-2); }
+.hc { width: 32px; height: 34px; display: grid; place-items: center; position: relative; }
+.hc::before { content: ""; position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--ink-3); opacity: .5; transition: background .15s; }
+.hc.on::before { background: var(--habits); border-color: var(--habits); opacity: 1; }
+.hc .ic { position: relative; width: 12px; height: 12px; color: var(--on-accent); stroke-width: 2.8; }
+.hc.today { background: color-mix(in srgb, var(--brand) 7%, transparent); }
+.hlist { display: grid; gap: 8px; }
+.hl { width: 100%; display: flex; align-items: center; gap: 12px; padding: 9px 10px 9px 10px; border-radius: 15px; background: var(--card-solid); border: 1px solid var(--line); min-height: 58px; text-align: left; }
+.hl-ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--habits) 12%, transparent); color: var(--habits); flex: 0 0 auto; }
+.hl-name { flex: 1; min-width: 0; display: grid; gap: 6px; font-size: 14px; font-weight: 500; }
+.dots { display: flex; gap: 4px; align-items: center; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; border: 1.2px solid var(--ink-3); }
+.dots i.on { background: var(--habits); border-color: var(--habits); }
+.dots small { font-size: 10.5px; color: var(--ink-3); margin-left: 4px; font-weight: 400; }
+.hl-check { width: 38px; height: 38px; border-radius: 50%; border: 1.8px solid var(--ink-3); display: grid; place-items: center; color: transparent; flex: 0 0 auto; transition: background .15s; }
+.hl-check .ic { stroke-width: 2.6; }
+.hl.on .hl-check { background: var(--habits); border-color: var(--habits); color: var(--on-accent); }
+.hl.on .hl-name > span:first-child { color: var(--ink-2); }
+
+/* ---------- metrics ---------- */
+.pm { display: grid; gap: 15px; }
+.pm li { display: grid; gap: 7px; }
+.pm-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; }
+.pm-top span small { color: var(--ink-3); margin-left: 6px; font-size: 11px; }
+.pm-top strong { font-variant-numeric: tabular-nums; font-size: 15px; white-space: nowrap; }
+.bar.pmb { height: 7px; }
+
+/* ---------- plan ---------- */
+.plan { display: grid; gap: 10px; }
+.plan li { display: flex; align-items: center; gap: 12px; padding: 10px 8px 10px 12px; border-radius: 15px; background: var(--card-solid); border: 1px solid var(--line); }
+.pn { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 21px; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); flex: 0 0 auto; }
+.pt { flex: 1; min-width: 0; font-size: 13.5px; display: grid; gap: 2px; }
+.pt strong { font-weight: 600; }
+.pips { display: flex; align-items: center; margin-left: -7px; }
+.pips small { font-size: 11px; color: var(--ink-3); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.pip { width: 26px; height: 30px; display: grid; place-items: center; }
+.pip::before { content: ""; width: 11px; height: 11px; border-radius: 50%; border: 1.6px solid var(--c); transition: background .15s; }
+.pip.on::before { background: var(--c); }
+
+/* ---------- tasks ---------- */
+.task { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); min-height: 50px; text-align: left; }
+.tasks li:last-child .task { border-bottom: 0; }
+.cb { width: 22px; height: 22px; border-radius: 7px; border: 1.6px solid var(--ink-3); display: grid; place-items: center; flex: 0 0 auto; }
+.cb .ic { width: 14px; height: 14px; stroke-width: 2.8; color: var(--on-accent); }
+.task.done .cb { background: var(--brand); border-color: var(--brand); }
+.task.done .tt { text-decoration: line-through; color: var(--ink-3); }
+.tt { flex: 1; min-width: 0; font-size: 13.5px; }
+.tag { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px; border-radius: 99px; color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); white-space: nowrap; }
+.add { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; color: var(--brand); font-weight: 600; font-size: 13px; padding: 8px 0; }
+.add .ic { width: 16px; height: 16px; }
+
+/* ---------- trend ---------- */
+.trend svg { width: 100%; height: auto; display: block; }
+.trend text { font-size: 10px; fill: var(--ink-3); font-family: var(--font-ui); }
+.legend-t { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12px; color: var(--ink-2); }
+.legend-t span { display: inline-flex; align-items: center; gap: 6px; }
+.legend-t i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.legend-t i.life { border-radius: 2px; height: 3px; width: 14px; }
+.legend-t b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ---------- vision & more ---------- */
+.vision blockquote { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 22px; line-height: 1.3; margin-top: 10px; text-wrap: balance; }
+.more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.area { display: flex; align-items: center; gap: 10px; padding: 14px 12px; border-radius: 15px; background: var(--card-solid); border: 1px solid var(--line); font-weight: 500; font-size: 13.5px; min-height: 54px; text-align: left; }
+.area .ic { color: var(--brand); }
+.ctl { margin-top: 6px; }
+.ctl button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 2px; border-bottom: 1px solid var(--line); font-weight: 500; }
+.ctl li:last-child button { border-bottom: 0; }
+.ctl .ic:first-child { color: var(--brand); }
+.ctl .ic.chev { margin-left: auto; width: 16px; height: 16px; color: var(--ink-3); }
+
+/* ---------- sidebar ---------- */
+.side { display: none; }
+.brand-mono { font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 32px; line-height: 1; letter-spacing: -.02em; }
+.brand-star { color: var(--ink-2); width: 16px; height: 16px; stroke-width: 1.3; }
+.nav { display: grid; gap: 3px; }
+.nav button { display: flex; align-items: center; justify-content: center; gap: 12px; height: 44px; border-radius: 14px; color: var(--ink-2); font-size: 14px; font-weight: 500; }
+.nav button:hover { background: var(--brand-soft); color: var(--brand); }
+.nav button.on { background: var(--pill); color: var(--pill-ink); box-shadow: 0 10px 20px -12px var(--pill); }
+.nav button span { display: none; }
+.nav-l { display: none; font-size: 9.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--ink-3); padding: 14px 12px 4px; }
+.nav.more button { height: 40px; font-size: 13px; }
+.side-vision { display: none; }
+
+/* ---------- tab bar & log buttons ---------- */
+.tabbar { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
+  padding: 6px max(16px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: var(--tab); border-top: 1px solid var(--line); backdrop-filter: blur(20px) saturate(1.3); -webkit-backdrop-filter: blur(20px) saturate(1.3); }
+.tabbar button { display: grid; justify-items: center; gap: 3px; padding: 6px 0 4px; font-size: 10.5px; font-weight: 500; color: var(--ink-3); min-height: 50px; }
+.tabbar button.on { color: var(--brand); }
+.tabbar .fab { width: 58px; height: 58px; min-height: 0; padding: 0; border-radius: 50%; justify-self: center; place-items: center; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: var(--on-accent); transform: translateY(-14px); box-shadow: 0 14px 26px -12px var(--brand); }
+.tabbar .fab .ic { width: 26px; height: 26px; stroke-width: 2.2; }
+.fab-float { display: none; }
+
+/* ---------- sheet ---------- */
+.sheet { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
+.sheet-bg { position: absolute; inset: 0; background: var(--scrim); opacity: 0; transition: opacity .25s; }
+.sheet-panel { position: relative; width: 100%; max-height: 90vh; max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--card-solid); border-radius: 26px 26px 0 0;
+  padding: 26px max(18px, env(safe-area-inset-right, 0px)) calc(26px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
+  transform: translateY(100%); transition: transform .32s cubic-bezier(.2, .8, .2, 1); box-shadow: var(--shadow-lg); }
+.sheet-panel::before { content: ""; position: absolute; top: 9px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: var(--line); }
+.sheet.open .sheet-bg { opacity: 1; }
+.sheet.open .sheet-panel { transform: none; }
+.sheet-x { position: absolute; top: 14px; right: max(14px, env(safe-area-inset-right, 0px)); width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-2); z-index: 2; }
+.sheet-x .ic { width: 18px; height: 18px; }
+.sh-title { font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 1.05; padding-right: 44px; text-wrap: balance; }
+.sh-lead { color: var(--ink-2); margin-top: 6px; font-size: 13.5px; max-width: 60ch; }
+.sh-note { color: var(--ink-3); font-size: 12px; margin-top: 14px; }
+.sh-sub { font-family: var(--font-display); font-weight: 600; font-size: 20px; margin: 22px 0 10px; }
+.sh-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.back { color: var(--brand); font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 2px; margin-bottom: 8px; padding: 4px 0; }
+.back .ic { width: 16px; height: 16px; transform: rotate(180deg); }
+
+.recipe-head { display: grid; grid-template-columns: minmax(0, 1fr) 118px 48px; gap: 10px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin-top: 18px; padding: 0 2px 6px; border-bottom: 1px solid var(--line); }
+.recipe-head span:not(:first-child) { text-align: center; }
+.recipe li { display: grid; grid-template-columns: minmax(0, 1fr) 118px 48px; gap: 10px; align-items: center; padding: 9px 2px; border-bottom: 1px solid var(--line); }
+.r-n { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 600; }
+.r-n .dl-ic { width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto; }
+.r-n small { display: block; font-weight: 500; color: var(--ink-3); font-size: 11.5px; }
+.stepper { display: flex; align-items: center; justify-content: space-between; background: var(--surface-2); border-radius: 99px; padding: 3px; }
+.stepper button { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; color: var(--brand); background: var(--card-solid); }
+.stepper button:disabled { opacity: .35; cursor: default; }
+.stepper b { font-variant-numeric: tabular-nums; font-size: 13px; }
+.r-c { text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+.r-total { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 2px 0; font-weight: 600; }
+.r-total b { font-family: var(--font-display); font-size: 28px; }
+
+.dsh + .dsh { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
+.dsh-top { display: flex; align-items: center; gap: 12px; padding-right: 44px; }
+.dsh-top .dc-ic { background: color-mix(in srgb, var(--c) 14%, transparent); width: 46px; height: 46px; border-radius: 14px; }
+.dsh-top .dc-ic .ic { width: 24px; height: 24px; }
+.dsh-top .sh-title { padding-right: 0; font-size: 28px; }
+.dsh-top > div { flex: 1; min-width: 0; }
+.dsh-top .dc-ring { width: 60px; height: 60px; }
+.mlist { display: grid; gap: 14px; margin-top: 18px; }
+.mlist li { display: grid; gap: 7px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.ml-top { display: flex; align-items: center; gap: 9px; }
+.ml-k { flex: 1; font-weight: 600; min-width: 0; }
+.ml-v { font-family: var(--font-display); font-weight: 700; font-size: 21px; white-space: nowrap; line-height: 1; }
+.ml-how { font-size: 12.5px; color: var(--ink-2); }
+.ml-how b { color: var(--c); font-weight: 600; }
+.mini { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.mini th { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; text-align: right; padding: 0 6px 6px; }
+.mini th:first-child, .mini td:first-child { text-align: left; padding-left: 0; }
+.mini td { padding: 8px 6px; border-top: 1px solid var(--line); text-align: right; }
+.mini td small { display: block; color: var(--ink-3); font-size: 11px; }
+.mini .low { color: var(--warn); font-weight: 600; }
+.ladder { display: grid; gap: 10px; }
+.ladder li { display: grid; gap: 6px; }
+.ladder .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.ladder .steps span { font-size: 10.5px; text-align: center; padding: 6px 2px; border-radius: 8px; background: var(--surface-2); color: var(--ink-3); }
+.ladder .steps span.done { background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--ink-2); }
+.ladder .steps span.cur { background: var(--c); color: var(--on-accent); font-weight: 700; }
+
+.log-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.log-tile { display: grid; align-content: start; gap: 5px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--c) 8%, var(--card-solid)); text-align: left; min-height: 100px; }
+.log-tile .ic { color: var(--c); width: 24px; height: 24px; margin-bottom: 4px; }
+.log-tile span { font-weight: 600; font-size: 13.5px; }
+.log-tile small { color: var(--ink-3); font-size: 11.5px; }
+form { margin-top: 18px; }
+.fld { display: block; border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
+.fld legend, .fld > span { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 0; margin-bottom: 8px; }
+.fld .hint { display: block; font-weight: 400; color: var(--ink-3); margin-top: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { position: relative; }
+.opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.opt span { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 15px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface-2); font-size: 13.5px; cursor: pointer; }
+.opt input:checked + span { background: var(--brand); border-color: var(--brand); color: var(--on-accent); font-weight: 600; }
+.opt input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
+.seg { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.seg .opt span { min-height: 38px; padding: 0; border-radius: 10px; width: 100%; font-variant-numeric: tabular-nums; }
+.fld input[type="number"], .fld input[type="text"], .fld select { width: 100%; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); padding: 0 12px; font: inherit; font-size: 16px; color: var(--ink); }
+.band-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.band-grid .fld { margin: 0; }
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 16px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface-2); font-weight: 600; font-size: 13px; color: var(--ink); }
+.btn .ic { width: 16px; height: 16px; color: var(--brand); }
+.btn.primary { width: 100%; justify-content: center; min-height: 50px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: var(--on-accent); border: 0; font-size: 15px; margin-top: 6px; }
+
+.toast { position: fixed; z-index: 60; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+  background: var(--ink); color: var(--bg); padding: 12px 16px; border-radius: 14px; font-size: 13px; width: max-content; max-width: min(calc(100vw - 32px), 460px); transition: opacity .25s, transform .25s; box-shadow: var(--shadow-lg); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- phone ---------- */
+@media (max-width: 759.98px) {
+  .grid > section { display: none; }
+  .app[data-tab="today"] .grid > [data-tab="today"],
+  .app[data-tab="domains"] .grid > [data-tab="domains"],
+  .app[data-tab="plan"] .grid > [data-tab="plan"],
+  .app[data-tab="more"] .grid > [data-tab="more"] { display: block; }
+  .app:not([data-tab="today"]) .top { display: none; }
+  .app:not([data-tab="today"]) .tab-head { display: block; }
+  #s-insight { order: 5; }
+  .domains-sec { padding: 18px 0 14px; }
+  .domains-sec .hd { padding: 0 18px; }
+  .domains-sec .dcards { padding: 2px 18px 6px; margin: 0; scroll-padding-left: 18px; }
+}
+@media (max-width: 380px) {
+  .score-ring { width: 150px; height: 150px; }
+  .score-num { font-size: 52px; }
+}
+
+/* ---------- iPad portrait ---------- */
+@media (min-width: 760px) {
+  .app { gap: 22px; }
+  .main { padding-block: 22px 110px; }
+  .arch { width: 150px; }
+  .side { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 0; align-self: flex-start; height: 100vh; height: 100dvh; width: 60px; flex: 0 0 auto; padding-block: 22px 18px; overflow-y: auto; scrollbar-width: none; }
+  .side::-webkit-scrollbar { display: none; }
+  .brand { display: grid; justify-items: center; gap: 2px; padding-bottom: 14px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .brand small { display: none; }
+  .tabbar { display: none; }
+  .fab-float { display: inline-flex; position: fixed; z-index: 20; right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); align-items: center; gap: 8px; height: 54px; padding: 0 22px 0 18px; border-radius: 99px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: var(--on-accent); font-weight: 600; font-size: 15px; box-shadow: 0 16px 30px -12px var(--brand); }
+  .fab-float .ic { width: 22px; height: 22px; stroke-width: 2.2; }
+  .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+    grid-template-areas: "score radar" "domains domains" "habits habits" "goals insight" "plan tasks" "metrics trend" "vision vision"; }
+  .grid > [data-only="phone"] { display: none; }
+  #s-score { grid-area: score; } #s-radar { grid-area: radar; } #s-insight { grid-area: insight; } #s-domains { grid-area: domains; }
+  #s-goals { grid-area: goals; } #s-habits { grid-area: habits; } #s-metrics { grid-area: metrics; } #s-plan { grid-area: plan; }
+  #s-tasks { grid-area: tasks; } #s-trend { grid-area: trend; } #s-vision { grid-area: vision; }
+  .dcards { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+  .hgrid { display: block; }
+  .hlist { display: none; }
+  .hg-row { grid-template-columns: minmax(0, 1fr) repeat(7, 44px); }
+  .hc { width: 44px; }
+  .score-body { justify-content: center; }
+  .sheet { align-items: center; padding: 28px; }
+  .sheet-panel { max-width: 580px; border-radius: 26px; padding: 30px; transform: translateY(18px) scale(.98); opacity: 0; transition: transform .25s, opacity .25s; }
+  .sheet-panel::before { display: none; }
+  .sheet.open .sheet-panel { opacity: 1; }
+  .log-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vision blockquote { font-size: 26px; }
+}
+
+/* ---------- iPad landscape ---------- */
+@media (min-width: 1100px) {
+  .arch { width: 196px; margin-top: -8px; margin-bottom: -40px; }
+  h1 .h1-x { display: inline; }
+  .side { width: 196px; }
+  .brand { justify-items: start; padding-left: 12px; }
+  .brand small { display: block; font-size: 15px; color: var(--ink); font-weight: 500; margin-top: 2px; }
+  .nav button { justify-content: flex-start; padding: 0 14px; }
+  .nav button span { display: inline; }
+  .nav-l { display: block; }
+  .side-vision { display: block; margin-top: auto; padding: 18px 12px 0; border-top: 1px solid var(--line); }
+  .side-vision blockquote { font-family: var(--font-display); font-style: italic; font-size: 16px; line-height: 1.35; margin-top: 8px; }
+  .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-areas: "score radar insight" "domains domains domains" "goals habits metrics" "plan tasks trend"; }
+  #s-vision { display: none; }
+  .dcards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dc-top { gap: 8px; padding: 12px; }
+  .dc-ic { width: 30px; height: 30px; border-radius: 10px; }
+  .dc-ic .ic { width: 18px; height: 18px; }
+  .dc-name { font-size: 19px; }
+  .dc-ring { width: 46px; height: 46px; }
+  .dc-ring b { font-size: 18px; }
+  .dc-list { padding: 12px 12px 10px; }
+  .dc-foot { padding: 0 12px 12px; }
+  .hg-row { grid-template-columns: minmax(0, 1fr) repeat(7, 30px); }
+  .hg-name { font-size: 12px; gap: 6px; }
+  .hc { width: 30px; }
+  .hc::before { width: 21px; height: 21px; }
+  .score-body { flex-direction: column; align-items: stretch; gap: 12px; }
+  .score-ring { align-self: center; }
+  .spark, .spark-l { max-width: none; }
+  .g-ic { display: none; }
+}
+@media (min-width: 1360px) {
+  .side { width: 224px; }
+  .hg-row { grid-template-columns: minmax(0, 1fr) repeat(7, 34px); }
+  .hc { width: 34px; }
+}
+</style>
+
+<div class="bgfx" aria-hidden="true"></div>
+
+<div class="app" id="app" data-tab="today">
+  <aside class="side" aria-label="Main navigation">
+    <div class="brand">
+      <svg class="ic brand-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M12 7l1.2 3.8L17 12l-3.8 1.2L12 17l-1.2-3.8L7 12l3.8-1.2z"/></svg>
+      <span class="brand-mono">FS</span>
+      <small>Personal OS</small>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <p class="nav-l">More of your life</p>
+    <nav class="nav more" id="navMore" aria-label="More of your life"></nav>
+    <div class="side-vision">
+      <p class="eyebrow">My vision</p>
+      <blockquote id="sideVision"></blockquote>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <header class="top">
+      <div class="top-text">
+        <p class="eyebrow">My Personal OS</p>
+        <h1>Life Assessment<span class="h1-x"> Dashboard</span></h1>
+        <p class="tagline">Learn · Build · Train · Grow · Achieve</p>
+        <div class="top-chips">
+          <span class="chip" id="dateChip"></span>
+          <span class="chip sample">Sample data</span>
+          <button class="chip icon-btn" id="themeBtn" data-act="theme" aria-label="Switch light or dark"></button>
+        </div>
+      </div>
+      <div class="arch" aria-hidden="true">
+        <svg viewBox="0 0 160 200">
+          <defs>
+            <linearGradient id="archSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky-2)"/><stop offset="1" style="stop-color:var(--sky-1)"/></linearGradient>
+            <clipPath id="archWin"><path d="M24 200V86a56 56 0 0 1 112 0v114z"/></clipPath>
+          </defs>
+          <path d="M8 200V84a72 72 0 0 1 144 0v116z" style="fill:var(--stone);stroke:var(--stone-line)" stroke-width="1.5"/>
+          <g clip-path="url(#archWin)">
+            <rect x="0" y="0" width="160" height="200" fill="url(#archSky)"/>
+            <circle cx="110" cy="64" r="9" style="fill:var(--sun)"/>
+            <ellipse cx="40" cy="152" rx="72" ry="28" style="fill:var(--hill)"/>
+            <ellipse cx="134" cy="148" rx="60" ry="22" style="fill:var(--hill)" opacity=".85"/>
+            <g style="fill:var(--city)">
+              <rect x="24" y="130" width="20" height="24"/><rect x="44" y="136" width="16" height="18"/>
+              <rect x="100" y="134" width="18" height="20"/><rect x="118" y="128" width="20" height="26"/>
+              <rect x="106" y="100" width="8" height="36"/><path d="M105 100h10l-5-8z"/>
+            </g>
+            <g style="fill:var(--dome)">
+              <rect x="60" y="121" width="40" height="17"/>
+              <path d="M64 122c0-23 32-23 32 0z"/>
+              <rect x="78" y="98" width="4" height="7"/><circle cx="80" cy="97" r="2.2"/>
+            </g>
+            <g style="fill:var(--cypress)">
+              <ellipse cx="38" cy="134" rx="5" ry="22"/><ellipse cx="50" cy="140" rx="4" ry="16"/><ellipse cx="128" cy="136" rx="5" ry="20"/>
+            </g>
+            <rect x="0" y="154" width="160" height="46" style="fill:var(--stone)"/>
+            <rect x="0" y="154" width="160" height="3" style="fill:var(--stone-line)"/>
+          </g>
+          <g transform="translate(116 8)">
+            <path d="M42 0C30 14 15 23 -6 31" fill="none" style="stroke:var(--leafc)" stroke-width="2"/>
+            <g style="fill:var(--leafc)">
+              <ellipse cx="24" cy="10" rx="9" ry="4" transform="rotate(-30 24 10)"/>
+              <ellipse cx="9" cy="22" rx="9" ry="4" transform="rotate(22 9 22)"/>
+              <ellipse cx="33" cy="16" rx="8" ry="3.5" transform="rotate(42 33 16)"/>
+              <ellipse cx="-1" cy="27" rx="8" ry="3.5" transform="rotate(-18 -1 27)"/>
+            </g>
+            <g style="fill:var(--lemon)">
+              <ellipse cx="15" cy="31" rx="6" ry="7.5" transform="rotate(-15 15 31)"/>
+              <ellipse cx="29" cy="27" rx="5.5" ry="7" transform="rotate(20 29 27)"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </header>
+
+    <div class="tab-head"><p class="eyebrow">My Personal OS</p><h1 id="tabTitle">Domains</h1></div>
+
+    <div class="grid" id="grid">
+      <section class="card" id="s-score" data-tab="today" aria-label="Overall Life Score"></section>
+      <section class="card radar" id="s-radar" data-tab="domains" aria-label="Life balance"></section>
+      <section class="card" id="s-insight" data-tab="today" aria-label="Key insights"></section>
+      <section class="card domains-sec" id="s-domains" data-tab="today" aria-label="Domain progress"></section>
+      <section class="card" id="s-goals" data-tab="plan" aria-label="Goals and milestones"></section>
+      <section class="card" id="s-habits" data-tab="today" aria-label="Habit tracker"></section>
+      <section class="card" id="s-metrics" data-tab="domains" aria-label="Performance metrics"></section>
+      <section class="card" id="s-plan" data-tab="plan" aria-label="Weekly focus plan"></section>
+      <section class="card" id="s-tasks" data-tab="today" aria-label="Next actions"></section>
+      <section class="card trend" id="s-trend" data-tab="domains" aria-label="Progress trend"></section>
+      <section class="card" id="s-dlist" data-tab="domains" data-only="phone" aria-label="All domains"></section>
+      <section class="card vision" id="s-vision" data-tab="plan" aria-label="My vision"></section>
+      <section class="card" id="s-more" data-tab="more" data-only="phone" aria-label="More"></section>
+    </div>
+  </main>
+
+  <nav class="tabbar" id="tabbar" aria-label="Sections"></nav>
+  <button class="fab-float" data-act="log:menu" id="fabFloat"></button>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-bg" data-act="close"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+    <button class="sheet-x" data-act="close" aria-label="Close" id="sheetX"></button>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
+  const R0 = (x) => Math.round(x);
+
+  /* ---------- dates ---------- */
+  const NOW = new Date();
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const mon = (off) => MONTHS[(NOW.getMonth() + off + 120) % 12];
+  const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const dayAt = (i) => { const d = new Date(NOW); d.setDate(d.getDate() - (6 - i)); return d; };
+  const dt = (s) => new Date(s + 'T12:00:00');
+
+  /* ---------- icons ---------- */
+  const ICONS = {
+    home: '<path d="M3.5 11 12 4l8.5 7v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>',
+    chart: '<path d="M5 20v-8M10 20V5M15 20v-6M20 20V9"/>',
+    target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
+    cap: '<path d="M2 9.5 12 5l10 4.5L12 14z"/><path d="M6 11.5V16c3.5 2.6 8.5 2.6 12 0v-4.5M22 9.5V15"/>',
+    book: '<path d="M3 5.5c2.6-1.5 5.6-1.5 9 .6 3.4-2.1 6.4-2.1 9-.6V19c-2.6-1.4-5.6-1.4-9 .6-3.4-2-6.4-2-9-.6z"/><path d="M12 6.1v13.5"/>',
+    figure: '<circle cx="12" cy="4.4" r="2"/><path d="M4.5 3.5 12 9.5l7.5-6M12 9.5v5M12 14.5 8 21M12 14.5l4 6.5"/>',
+    dumbbell: '<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>',
+    checksq: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="m8 12.4 2.8 2.8L16.2 9.6"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    pen: '<path d="M20 4C12.5 4 7.5 9 6.5 16.5L4 20"/><path d="M20 4c0 7.5-5 12.5-12.5 12.5M9.5 14.5 15 9"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
+    bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    chev: '<path d="m9 5 7 7-7 7"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    bed: '<path d="M3 18.5V6M3 14h18v4.5M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="10.5" r="1.8"/>',
+    run: '<circle cx="14.5" cy="4.5" r="1.8"/><path d="M7 20.5l3.2-4.6 3 2.4v-5.8l-3.2 1.6V9.8l3.6-2.1 2.8 3.4H20M12.6 18.2 15 21"/>',
+    headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6.5" rx="1.5"/><rect x="17" y="14" width="4" height="6.5" rx="1.5"/>',
+    apple: '<path d="M12 7.5c-2-1.6-6-1.2-6.8 2.6-.8 4 2 9.4 4.3 9.4 1 0 1.5-.5 2.5-.5s1.5.5 2.5.5c2.3 0 5.1-5.4 4.3-9.4C18 6.3 14 5.9 12 7.5z"/><path d="M12 7.5c0-2 1-3.5 3-4"/>',
+    leaf: '<path d="M5 19C5 10 10 5 20 4c-1 10-6 15-15 15z"/><path d="m5 19 8-8"/>',
+    sparkle: '<path d="m12 3.5 1.7 5.1 5.3 1.9-5.3 1.9L12 17.5l-1.7-5.1L5 10.5l5.3-1.9z"/>',
+    trend: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.5 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+    wallet: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>',
+    users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.8-3.3 3.2-5 6-5s5.2 1.7 6 5M16 5.6a3 3 0 0 1 0 5.8M18 14.8c1.5.7 2.6 2.2 3 4.2"/>',
+    image: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/>',
+    film: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M8 4.5v15M16 4.5v15M3.5 9.5H8M3.5 14.5H8M16 9.5h4.5M16 14.5h4.5"/>',
+    folder: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+    sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+    ruler: '<path d="M4 15.5 15.5 4 20 8.5 8.5 20z"/><path d="m8 12 2 2M11 9l2 2M14 6l2 2"/>',
+    stairs: '<path d="M4 20h5v-5h5v-5h5V5"/>',
+  };
+  const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+
+  /* ---------- domains ---------- */
+  const D = {
+    uni: { name: 'University', icon: 'cap' },
+    ielts: { name: 'IELTS', icon: 'book' },
+    gym: { name: 'Gymnastics', icon: 'figure' },
+    cali: { name: 'Calisthenics', icon: 'dumbbell' },
+    habits: { name: 'Habits', icon: 'checksq' },
+    goals: { name: 'Goals', icon: 'target' },
+    well: { name: 'Wellbeing', icon: 'leaf' },
+  };
+  const ORDER = ['uni', 'ielts', 'gym', 'cali', 'habits', 'goals', 'well'];
+  const STAGES = ['Learning', 'Practicing', 'Consistent', 'Mastered'];
+  const stagePct = (s) => (STAGES.indexOf(s) / 3) * 100;
+  const SRC = { m: 'Measured', s: 'Self-rated', g: 'Stage' };
+
+  /* ---------- sample state ---------- */
+  const S = {
+    bands: { Listening: 7.5, Reading: 8.0, Writing: 6.5, Speaking: 7.0 },
+    skillWeek: { Listening: 0, Reading: 1, Writing: 0, Speaking: 0 },
+    mocks: [
+      { n: 'Cambridge 18 · Test 4', d: 'Nov 19', b: [7.5, 8.0, 6.5, 7.0] },
+      { n: 'Cambridge 18 · Test 2', d: 'Nov 5', b: [7.0, 7.5, 6.5, 7.0] },
+      { n: 'Cambridge 17 · Test 3', d: 'Oct 22', b: [7.0, 7.5, 6.0, 6.5] },
+    ],
+    courses: [
+      { n: 'Marketing Principles', cr: 3, g: 18.5 },
+      { n: 'Business Statistics', cr: 3, g: 16.25 },
+      { n: 'Microeconomics', cr: 2, g: 17.5 },
+      { n: 'Financial Accounting', cr: 3, g: null },
+      { n: 'Organizational Behaviour', cr: 2, g: null },
+    ],
+    assign: { done: 7, total: 9 },
+    self: { examReady: 7, technique: 7, form: 8, feel: 8 },
+    skills: { Handstand: 'Consistent', Aerial: 'Practicing', 'Bridge return': 'Consistent', 'Muscle-up': 'Practicing' },
+    pb: { pullups: 8, pushups: 32, plank: 150, split: 4 },
+    sessions: { gym: 3, cali: 2 },
+    m: { study: 165, training: 270, ielts: 72, steps: 12400, sleep: 455, water: 1.8, mood: 3.9, meals: 5 },
+    habits: [
+      { n: '7–8 h sleep', i: 'bed', days: [1, 1, 1, 1, 0, 1, 1] },
+      { n: 'Daily movement', i: 'run', days: [1, 1, 0, 1, 1, 1, 1] },
+      { n: 'Study deep work', i: 'book', days: [1, 1, 1, 1, 0, 1, 1] },
+      { n: 'IELTS practice', i: 'headphones', days: [1, 1, 1, 0, 1, 1, 1] },
+      { n: 'Healthy meals', i: 'apple', days: [1, 0, 1, 1, 1, 1, 0] },
+      { n: 'Journal & plan', i: 'pen', days: [1, 1, 1, 0, 1, 0, 0] },
+      { n: 'Reading ≥ 20 min', i: 'book', days: [1, 1, 0, 1, 1, 0, 0] },
+    ],
+    tasks: [
+      { t: 'Complete marketing assignment (Ch. 6)', d: 'uni', done: false },
+      { t: 'Cambridge 19, Test 2: reading & analysis', d: 'ielts', done: false },
+      { t: 'Handstand drills, 20 min', d: 'gym', done: true },
+      { t: 'Pull-up & core session', d: 'cali', done: false },
+      { t: 'Plan next week and review goals', d: 'plan', done: false },
+    ],
+    plan: [
+      { d: 'uni', t: 'University', s: 'Exam prep & assignments', done: 1, n: 3 },
+      { d: 'ielts', t: 'IELTS', s: 'Reading & Writing, 3 sessions', done: 1, n: 3 },
+      { d: 'gym', t: 'Training', s: 'Gymnastics + Calisthenics, 3×', done: 1, n: 3 },
+      { d: 'habits', t: 'Habits', s: 'Sleep · Nutrition · Planning', done: 2, n: 3 },
+    ],
+    weights: { uni: 1.5, ielts: 1.5, gym: 1, cali: 1, habits: 1, goals: 1, well: 1 },
+    prev: { uni: 80, ielts: 79, gym: 66, cali: 71, habits: 72, goals: 52, well: 78 },
+    hist: { uni: [null, 74], ielts: [70, 75], gym: [57, 61], cali: [63, 67], life: [64, 68] },
+    assessed: false,
+  };
+  const VISION = 'Capable, independent and curious. Building a meaningful life, creating my own opportunities, and growing in every dimension.';
+
+  /* ---------- derived values ---------- */
+  const fmtMin = (m) => { const h = Math.floor(m / 60), r = R0(m % 60); return h ? `${h} h ${String(r).padStart(2, '0')}` : `${r} min`; };
+  const fmtSec = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  function gpaInfo() {
+    const g = S.courses.filter((c) => c.g != null);
+    const cr = g.reduce((a, c) => a + c.cr, 0);
+    return { gpa: cr ? g.reduce((a, c) => a + c.g * c.cr, 0) / cr : 0, graded: g.length, ungraded: S.courses.length - g.length };
+  }
+  const overallBand = () => Math.round(avg(Object.values(S.bands)) * 2) / 2;
+  function habitStats() {
+    let done = 0, due = 0, perfect = 0;
+    S.habits.forEach((h) => { for (let i = 0; i < 6; i++) { due++; done += h.days[i]; } if (h.days[6]) { due++; done++; } });
+    for (let i = 0; i < 6; i++) if (S.habits.every((h) => h.days[i])) perfect++;
+    const weakest = S.habits.map((h) => ({ h, n: h.days.slice(0, 6).reduce((a, b) => a + b, 0) })).sort((a, b) => a.n - b.n)[0];
+    return { done, due, pct: (done / due) * 100, perfect, weakest, today: S.habits.filter((h) => h.days[6]).length };
+  }
+
+  const GYM_SKILLS = ['Handstand', 'Aerial', 'Bridge return'];
+  const GOALS = [
+    { d: 'uni', title: 'Maintain GPA ≥ 18', start: '2026-09-19', end: '2026-12-31', due: 'Dec 2026', prog: () => (gpaInfo().gpa - 16) / 2, now: () => `${gpaInfo().gpa.toFixed(1)} now, from 16.0` },
+    { d: 'ielts', title: 'IELTS Band 8.5', start: '2026-07-01', end: '2027-02-28', due: 'Feb 2027', prog: () => (overallBand() - 5.5) / 3, now: () => `Band ${overallBand().toFixed(1)} now, from 5.5` },
+    { d: 'gym', title: 'Handstand · Aerial · Bridge return', start: '2026-09-01', end: '2027-02-28', due: 'Feb 2027', prog: () => avg(GYM_SKILLS.map((k) => stagePct(S.skills[k]))) / 100, now: () => GYM_SKILLS.map((k) => S.skills[k]).join(', ') },
+    { d: 'cali', title: '10 strict pull-ups', start: '2026-08-01', end: '2027-03-31', due: 'Mar 2027', prog: () => (S.pb.pullups - 3) / 7, now: () => `${S.pb.pullups} now, from 3` },
+  ];
+  function goalInfo(g) {
+    const p = clamp(g.prog(), 0, 1) * 100;
+    const t = clamp((NOW - dt(g.start)) / (dt(g.end) - dt(g.start)), 0, 1) * 100;
+    return { p, t, ahead: p >= t };
+  }
+
+  function M(id) {
+    const m = S.m;
+    const rated = `Your rating in the ${mon(0)} assessment.`;
+    switch (id) {
+      case 'uni': { const g = gpaInfo(); return [
+        { k: 'GPA', v: g.gpa.toFixed(1), u: '/20', sub: 'target 18', pct: (g.gpa / 18) * 100, src: 'm', how: `Credit-weighted average of ${g.graded} graded courses. ${g.ungraded} not graded yet, so not counted.`, card: 1 },
+        { k: 'Assignments', v: `${S.assign.done}/${S.assign.total}`, sub: 'submitted this term', pct: (S.assign.done / S.assign.total) * 100, src: 'm', how: 'Counted from your deadline list.', card: 1 },
+        { k: 'Exam readiness', v: `${S.self.examReady}/10`, pct: S.self.examReady * 10, src: 's', how: rated, card: 1 },
+        { k: 'Study time', v: fmtMin(m.study), u: '/day', sub: 'target 3 h', pct: (m.study / 180) * 100, src: 'm', how: 'Average of your focus sessions over the last 7 days.', card: 1 },
+      ]; }
+      case 'ielts': return [
+        ...Object.keys(S.bands).map((k) => ({ k, v: S.bands[k].toFixed(1), sub: 'target 8.5', pct: (S.bands[k] / 8.5) * 100, src: 'm', how: `Band from your latest mock test, ${S.mocks[0].n}.`, card: 1 })),
+        { k: 'Practice', v: `${m.ielts} min`, u: '/day', sub: 'target 90', pct: (m.ielts / 90) * 100, src: 'm', how: 'Average IELTS practice over the last 7 days.' },
+      ];
+      case 'gym': return [
+        ...GYM_SKILLS.map((k) => ({ k, v: S.skills[k], pct: stagePct(S.skills[k]), src: 'g', how: 'Where you are on the skill ladder. You set the stage; the app never decides it for you.', card: 1 })),
+        { k: 'Front split', v: `${S.pb.split} cm`, sub: 'from the floor, started at 22', pct: ((22 - S.pb.split) / 22) * 100, src: 'm', how: 'Your latest measurement. 0 cm is a full split.', card: 1 },
+        { k: 'Technique', v: `${S.self.technique}/10`, pct: S.self.technique * 10, src: 's', how: rated },
+        { k: 'Sessions', v: `${S.sessions.gym}/3`, sub: 'last 7 days', pct: (S.sessions.gym / 3) * 100, src: 'm', how: 'Gymnastics sessions logged, against 3 a week.' },
+      ];
+      case 'cali': return [
+        { k: 'Pull-ups', v: `${S.pb.pullups}`, u: '/10', sub: 'max strict', pct: (S.pb.pullups / 10) * 100, src: 'm', how: 'Your best logged set.', card: 1 },
+        { k: 'Push-ups', v: `${S.pb.pushups}`, u: '/40', pct: (S.pb.pushups / 40) * 100, src: 'm', how: 'Your best logged set.', card: 1 },
+        { k: 'Plank', v: fmtSec(S.pb.plank), u: '/3:00', pct: (S.pb.plank / 180) * 100, src: 'm', how: 'Your longest logged hold.', card: 1 },
+        { k: 'Muscle-up', v: S.skills['Muscle-up'], pct: stagePct(S.skills['Muscle-up']), src: 'g', how: 'Where you are on the skill ladder. You set the stage.', card: 1 },
+        { k: 'Form', v: `${S.self.form}/10`, pct: S.self.form * 10, src: 's', how: rated },
+        { k: 'Sessions', v: `${S.sessions.cali}/2`, sub: 'last 7 days', pct: (S.sessions.cali / 2) * 100, src: 'm', how: 'Calisthenics sessions logged, against 2 a week.' },
+      ];
+      case 'habits': { const h = habitStats(); return [
+        { k: 'Check-ins', v: `${h.done}/${h.due}`, sub: 'last 7 days', pct: h.pct, src: 'm', how: 'Every habit on each of the last 6 days, plus what you have ticked today. Open habits today are not counted against you until the day ends.', card: 1 },
+        { k: 'Perfect days', v: `${h.perfect}/6`, sub: 'all 7 habits kept', src: 'm', info: 1, how: 'Shown for context, not part of the score.', card: 1 },
+        { k: 'Least kept', v: h.weakest.h.n, sub: `${h.weakest.n} of the last 6 days`, src: 'm', info: 1, how: 'Shown for context, not part of the score.', card: 1 },
+      ]; }
+      case 'goals': return GOALS.map((g) => { const i = goalInfo(g); return { k: g.title, v: `${R0(i.p)}%`, sub: `${R0(i.t)}% of the time used`, pct: i.p, src: 'm', how: `${g.now()}. Progress counts from where you started to the target.`, card: 1 }; });
+      case 'well': return [
+        { k: 'Sleep', v: fmtMin(m.sleep), u: 'avg', sub: 'target 8 h', pct: (m.sleep / 480) * 100, src: 'm', how: 'Average of the nights you logged in the last 7 days.', card: 1 },
+        { k: 'Steps', v: m.steps.toLocaleString('en-US'), u: 'avg', sub: 'target 10,000', pct: (m.steps / 10000) * 100, src: 'm', how: 'Daily average. Typed in for now: a web app on iPhone cannot read Apple Health.', card: 1 },
+        { k: 'Mood', v: m.mood.toFixed(1), u: '/5', pct: (m.mood / 5) * 100, src: 'm', how: 'Average mood on your journal entries this week.', card: 1 },
+        { k: 'Water', v: m.water.toFixed(1), u: 'L', sub: 'target 2.5 L', pct: (m.water / 2.5) * 100, src: 'm', how: 'Daily average over the last 7 days.' },
+        { k: 'Healthy meals', v: `${m.meals}/7`, sub: 'days on plan', pct: (m.meals / 7) * 100, src: 'm', how: 'Days your meals matched your plan.' },
+        { k: 'How you feel', v: `${S.self.feel}/10`, pct: S.self.feel * 10, src: 's', how: rated },
+      ];
+    }
+    return [];
+  }
+  const score = (id) => avg(M(id).filter((x) => !x.info).map((x) => clamp(x.pct, 0, 100)));
+  function lifeOf(vals) {
+    let num = 0, den = 0;
+    ORDER.forEach((id) => { num += vals[id] * S.weights[id]; den += S.weights[id]; });
+    return den ? num / den : 0;
+  }
+  const scores = () => Object.fromEntries(ORDER.map((id) => [id, score(id)]));
+  const lifeScore = () => lifeOf(scores());
+
+  /* ---------- svg helpers ---------- */
+  function ring(pct, size, sw, id, grad) {
+    const r = (size - sw) / 2, c = 2 * Math.PI * r, off = c * (1 - clamp(pct, 0, 100) / 100), h = size / 2;
+    const paint = grad ? `stroke="url(#${grad})"` : `style="stroke:var(--${id})"`;
+    return `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true">${grad ? `<defs><linearGradient id="${grad}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--uni)"/><stop offset=".55" style="stop-color:var(--brand)"/><stop offset="1" style="stop-color:var(--brand-2)"/></linearGradient></defs>` : ''}<circle cx="${h}" cy="${h}" r="${r}" fill="none" style="stroke:var(--track)" stroke-width="${sw}"/><circle cx="${h}" cy="${h}" r="${r}" fill="none" ${paint} stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 ${h} ${h})"/></svg>`;
+  }
+  function sparkline(vals, solidLast) {
+    const W = 210, H = 60, p = 6, lo = Math.min(...vals) - 4, hi = Math.max(...vals) + 4;
+    const pts = vals.map((v, i) => [p + (i * (W - 2 * p)) / (vals.length - 1), H - p - ((v - lo) / (hi - lo)) * (H - 2 * p)]);
+    const line = pts.map((q, i) => `${i ? 'L' : 'M'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(' ');
+    const last = pts[pts.length - 1];
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${line} L${last[0].toFixed(1)} ${H} L${p} ${H} Z" style="fill:var(--brand)" opacity=".12"/><path d="${line}" fill="none" style="stroke:var(--brand)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>${pts.slice(0, -1).map((q) => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.6" style="fill:var(--brand)"/>`).join('')}<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4" style="fill:${solidLast ? 'var(--brand)' : 'var(--card-solid)'};stroke:var(--brand)" stroke-width="2"/></svg>`;
+  }
+
+  /* ---------- sections ---------- */
+  function renderScore() {
+    const ls = lifeScore(), prev = lifeOf(S.prev), d = R0(ls) - R0(prev);
+    const st = d > 0 ? ['Rising', 'var(--good)', '↑'] : d < 0 ? ['Dipping', 'var(--warn)', '↓'] : ['Steady', 'var(--ink-2)', '→'];
+    const lastDay = new Date(NOW.getFullYear(), NOW.getMonth() + 1, 0).getDate(), left = lastDay - NOW.getDate();
+    const due = left === 0 ? 'due today' : `due in ${left} day${left > 1 ? 's' : ''}`;
+    $('#s-score').innerHTML = `
+      <div class="hd"><h2>Overall Life Score</h2><button class="link" data-act="recipe">How it's made</button></div>
+      <div class="score-body" style="--st:${st[1]}">
+        <button class="score-ring" data-act="recipe" aria-label="Life Score ${R0(ls)} out of 100. See how it is made.">
+          ${ring(ls, 168, 15, null, 'lifeGrad')}
+          <span class="score-in"><span class="score-num">${R0(ls)}<small>%</small></span><span class="status">${st[0]}</span></span>
+        </button>
+        <div class="score-side">
+          <p class="delta">${st[2]} ${Math.abs(d)} <span>vs ${mon(-1)}</span></p>
+          ${sparkline([...S.hist.life, prev, ls], S.assessed)}
+          <p class="spark-l"><span>${mon(-3).slice(0, 3)}</span><span>${mon(-2).slice(0, 3)}</span><span>${mon(-1).slice(0, 3)}</span><span>${mon(0).slice(0, 3)}</span></p>
+        </div>
+      </div>
+      <button class="assess-cta ${S.assessed ? 'done' : ''}" data-act="assess">${ic(S.assessed ? 'check' : 'chart')}<span>${S.assessed ? `${mon(0)} assessment saved` : `${mon(0)} assessment, ${due}`}</span>${ic('chev')}</button>`;
+  }
+
+  function renderRadar() {
+    const W = 360, H = 292, cx = 180, cy = 150, R = 92, n = ORDER.length, sc = scores();
+    const pt = (i, v) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; return [cx + Math.cos(a) * R * v / 100, cy + Math.sin(a) * R * v / 100]; };
+    const poly = (vals) => ORDER.map((id, i) => pt(i, clamp(vals[id], 0, 100)).map((x) => x.toFixed(1)).join(',')).join(' ');
+    const rings = [25, 50, 75, 100].map((v) => `<polygon points="${ORDER.map((_, i) => pt(i, v).map((x) => x.toFixed(1)).join(',')).join(' ')}" fill="none" style="stroke:var(--line)" stroke-width="1"/>`).join('');
+    const spokes = ORDER.map((_, i) => { const [x, y] = pt(i, 100); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" style="stroke:var(--line)" stroke-width="1"/>`; }).join('');
+    const labels = ORDER.map((id, i) => {
+      const [x, y] = pt(i, 100 + (26 / R) * 100);
+      const anchor = x < cx - 12 ? 'end' : x > cx + 12 ? 'start' : 'middle';
+      return `<g class="rl" role="button" tabindex="0" data-act="d:${id}" aria-label="${D[id].name}, ${R0(sc[id])}. Open details."><text class="n" x="${x.toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="${anchor}">${D[id].name}</text><text class="v" x="${x.toFixed(1)}" y="${(y + 13).toFixed(1)}" text-anchor="${anchor}">${R0(sc[id])}</text></g>`;
+    }).join('');
+    const dots = ORDER.map((id, i) => { const [x, y] = pt(i, clamp(sc[id], 0, 100)); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" style="fill:var(--${id});stroke:var(--card-solid)" stroke-width="1.5"/>`; }).join('');
+    $('#s-radar').innerHTML = `
+      <div class="hd"><h2>Life balance</h2><span class="pill">7 domains</span></div>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Radar chart of your 7 domain scores this month compared with ${mon(-1)}">
+        ${rings}${spokes}
+        <polygon points="${poly(S.prev)}" fill="none" style="stroke:var(--ink-3)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <polygon points="${poly(sc)}" style="fill:var(--brand);stroke:var(--brand)" fill-opacity=".16" stroke-width="2" stroke-linejoin="round"/>
+        ${dots}${labels}
+      </svg>
+      <p class="radar-key"><span><i></i>${mon(0)}</span><span><i class="prev"></i>${mon(-1)}</span></p>`;
+  }
+
+  function insights() {
+    const sc = scores(), out = [];
+    const rise = ORDER.map((id) => ({ id, d: sc[id] - S.prev[id] })).sort((a, b) => b.d - a.d)[0];
+    if (rise.d >= 1) out.push({ ok: 1, t: `${D[rise.id].name} rose most since ${mon(-1)}, up ${R0(rise.d)} points.` });
+    const [bk, bv] = Object.entries(S.bands).sort((a, b) => a[1] - b[1])[0];
+    const nk = S.skillWeek[bk];
+    out.push({ ok: 0, t: `${bk} is your lowest IELTS band (${bv.toFixed(1)}). ${nk ? `${nk} ${bk.toLowerCase()} session${nk > 1 ? 's' : ''} logged this week.` : `No ${bk.toLowerCase()} practice logged this week yet.`}` });
+    const gap = 480 - S.m.sleep;
+    out.push(gap > 0 ? { ok: 0, t: `Sleep averages ${fmtMin(S.m.sleep)}, ${gap} min under your 8 h target.` } : { ok: 1, t: `Sleep is on target at ${fmtMin(S.m.sleep)} a night.` });
+    const w = habitStats().weakest;
+    if (w.n < 6) out.push({ ok: 0, t: `${w.h.n} slipped: kept ${w.n} of the last 6 days.` });
+    return out.slice(0, 3);
+  }
+  function renderInsight() {
+    const focus = ORDER.filter((id) => S.weights[id] > 1);
+    const ws = [...new Set(focus.map((id) => S.weights[id]))];
+    $('#s-insight').innerHTML = `
+      <div class="hd"><h2>${ic('bulb')}Key insights</h2></div>
+      <ul class="ins">${insights().map((x) => `<li class="${x.ok ? 'ok' : 'att'}">${ic(x.ok ? 'check' : 'sparkle')}<span>${esc(x.t)}</span></li>`).join('')}</ul>
+      <button class="focus" data-act="recipe">
+        <span class="focus-ic">${ic('target')}</span>
+        <span class="focus-t"><span class="focus-l">Main focus this month</span><strong>${focus.length ? focus.map((id) => D[id].name).join(' · ') : 'No focus set'}</strong>
+        <span class="focus-s">${focus.length ? `Counts ${ws.length === 1 ? ws[0] + '×' : 'extra'} in your Life Score` : 'Every domain counts the same'}</span></span>
+      </button>`;
+  }
+
+  function deltaHtml(id, cls = '') {
+    const d = R0(score(id) - S.prev[id]);
+    return `<b class="${d < 0 ? 'down' : ''} ${cls}">${d < 0 ? '↓' : '↑'} ${Math.abs(d)}</b>`;
+  }
+  function renderDomains() {
+    $('#s-domains').innerHTML = `
+      <div class="hd"><h2>Domain progress</h2><p class="legend"><span><i class="src m"></i>measured</span><span><i class="src s"></i>self-rated</span><span><i class="src g"></i>stage</span></p></div>
+      <div class="dcards">${['uni', 'ielts', 'gym', 'cali'].map((id) => {
+        const sc = score(id);
+        return `<button class="dcard" style="--c:var(--${id})" data-act="d:${id}" aria-label="${D[id].name}, ${R0(sc)}. Open details.">
+          <span class="dc-top"><span class="dc-wm">${ic(D[id].icon)}</span><span class="dc-ic">${ic(D[id].icon)}</span><span class="dc-name">${D[id].name}</span><span class="dc-ring">${ring(sc, 52, 6, id)}<b>${R0(sc)}</b></span></span>
+          <span class="dc-list">${M(id).filter((x) => x.card).slice(0, 4).map((x) => `<span class="dc-row"><span class="src ${x.src}" title="${SRC[x.src]}"></span><span class="dc-k">${esc(x.k)}</span><span class="dc-v">${esc(x.v)}${x.u ? `<small>${x.u}</small>` : ''}</span><span class="bar"><i style="width:${clamp(x.pct, 0, 100).toFixed(1)}%"></i></span></span>`).join('')}</span>
+          <span class="dc-foot"><span>since ${mon(-1)}</span>${deltaHtml(id)}</span>
+        </button>`;
+      }).join('')}</div>`;
+  }
+
+  function renderDomainList() {
+    $('#s-dlist').innerHTML = `
+      <div class="hd"><h2>All domains</h2><span class="pill">tap for details</span></div>
+      <div class="dlist">${ORDER.map((id) => { const sc = score(id), d = R0(sc - S.prev[id]); return `
+        <button class="dl" style="--c:var(--${id})" data-act="d:${id}">
+          <span class="dl-ic">${ic(D[id].icon)}</span>
+          <span class="dl-n">${D[id].name}<span class="bar"><i style="width:${sc.toFixed(1)}%"></i></span></span>
+          <span class="dl-s">${R0(sc)}<small class="${d < 0 ? 'down' : ''}">${d < 0 ? '↓' : '↑'} ${Math.abs(d)}</small></span>
+          ${ic('chev', 'chev')}
+        </button>`; }).join('')}</div>`;
+  }
+
+  function renderGoals() {
+    $('#s-goals').innerHTML = `
+      <div class="hd"><h2>${ic('target')}Goals &amp; milestones</h2><span class="legend"><span>▏ time used</span></span></div>
+      <ol class="goals">${GOALS.map((g) => { const i = goalInfo(g); return `<li>
+        <button class="goal" style="--c:var(--${g.d})" data-act="d:goals" aria-label="${esc(g.title)}: ${R0(i.p)}% done, ${R0(i.t)}% of the time used">
+          <span class="g-ic">${ic(D[g.d].icon)}</span>
+          <span class="g-main">
+            <span class="g-top"><strong>${esc(g.title)}</strong><span class="g-due">${g.due}</span></span>
+            <span class="bar lg"><i style="width:${i.p.toFixed(1)}%"></i><em style="left:${i.t.toFixed(1)}%"></em></span>
+            <span class="g-sub"><span>${esc(g.now())}</span><span class="${i.ahead ? 'ok' : 'att'}">${R0(i.p)}% done · ${R0(i.t)}% of time</span></span>
+          </span>
+        </button></li>`; }).join('')}</ol>`;
+  }
+
+  function renderHabits() {
+    const st = habitStats(), days = [0, 1, 2, 3, 4, 5, 6].map(dayAt);
+    $('#s-habits').innerHTML = `
+      <div class="hd"><h2>${ic('checksq')}Habit tracker</h2><span class="pill">${st.today} of 7 today</span></div>
+      <div class="hgrid" role="table" aria-label="Habits over the last 7 days">
+        <div class="hg-row hg-head" role="row"><span role="columnheader">Habit</span>${days.map((d, i) => `<span role="columnheader" class="${i === 6 ? 'today' : ''}">${i === 6 ? 'Today' : DAYS[d.getDay()]}<small>${d.getDate()}</small></span>`).join('')}</div>
+        ${S.habits.map((h, hi) => `<div class="hg-row" role="row"><span class="hg-name" role="rowheader">${ic(h.i)}<span>${esc(h.n)}</span></span>${h.days.map((v, di) => `<button role="cell" class="hc ${v ? 'on' : ''} ${di === 6 ? 'today' : ''}" data-act="h:${hi}:${di}" aria-pressed="${!!v}" aria-label="${esc(h.n)}, ${DAYS[days[di].getDay()]} ${days[di].getDate()}">${v ? ic('check') : ''}</button>`).join('')}</div>`).join('')}
+      </div>
+      <ul class="hlist">${S.habits.map((h, hi) => `<li><button class="hl ${h.days[6] ? 'on' : ''}" data-act="h:${hi}:6" aria-pressed="${!!h.days[6]}">
+        <span class="hl-ic">${ic(h.i)}</span>
+        <span class="hl-name"><span>${esc(h.n)}</span><span class="dots" aria-label="Last 6 days: ${h.days.slice(0, 6).reduce((a, b) => a + b, 0)} kept">${h.days.slice(0, 6).map((v) => `<i class="${v ? 'on' : ''}"></i>`).join('')}<small>last 6 days</small></span></span>
+        <span class="hl-check">${ic('check')}</span></button></li>`).join('')}</ul>
+      <p class="foot">${st.done} of ${st.due} check-ins over the last 7 days. Tap any day to fix it.</p>`;
+  }
+
+  function renderMetrics() {
+    const m = S.m;
+    const rows = [
+      { k: 'Study focus', v: `${m.study}`, u: 'min/day', t: 180, tl: '180', val: m.study, c: 'uni' },
+      { k: 'Training', v: `${m.training}`, u: 'min/week', t: 300, tl: '300', val: m.training, c: 'gym' },
+      { k: 'IELTS practice', v: `${m.ielts}`, u: 'min/day', t: 90, tl: '90', val: m.ielts, c: 'ielts' },
+      { k: 'Daily steps', v: m.steps.toLocaleString('en-US'), u: 'avg', t: 10000, tl: '10k', val: m.steps, c: 'well' },
+      { k: 'Sleep', v: fmtMin(m.sleep), u: 'avg', t: 480, tl: '8 h', val: m.sleep, c: 'well' },
+    ];
+    $('#s-metrics').innerHTML = `
+      <div class="hd"><h2>${ic('chart')}Performance</h2><span class="pill">last 7 days</span></div>
+      <ul class="pm">${rows.map((r) => `<li style="--c:var(--${r.c})"><div class="pm-top"><span>${r.k}<small>target ${r.tl}</small></span><strong>${r.v}<small>${r.u}</small></strong></div><span class="bar pmb" role="img" aria-label="${r.k}: ${r.v} against a target of ${r.tl}"><i style="width:${clamp((r.val / (r.t * 1.25)) * 100, 0, 100).toFixed(1)}%"></i><em style="left:80%"></em></span></li>`).join('')}</ul>
+      <p class="foot">▏ marks your target.</p>`;
+  }
+
+  function renderPlan() {
+    $('#s-plan').innerHTML = `
+      <div class="hd"><h2>${ic('calendar')}Weekly focus plan</h2><span class="pill">${S.plan.reduce((a, p) => a + p.done, 0)}/${S.plan.reduce((a, p) => a + p.n, 0)}</span></div>
+      <ol class="plan">${S.plan.map((p, i) => `<li style="--c:var(--${p.d})"><span class="pn">${i + 1}</span><span class="pt"><span><strong>${p.t}:</strong> ${esc(p.s)}</span><span class="pips">${Array.from({ length: p.n }, (_, j) => `<button class="pip ${j < p.done ? 'on' : ''}" data-act="p:${i}:${j}" aria-label="${p.t}, step ${j + 1} of ${p.n}${j < p.done ? ', done' : ''}"></button>`).join('')}<small>${p.done} of ${p.n}</small></span></span></li>`).join('')}</ol>`;
+  }
+
+  function renderTasks() {
+    const open = S.tasks.filter((t) => !t.done).length;
+    $('#s-tasks').innerHTML = `
+      <div class="hd"><h2>${ic('checksq')}Next actions</h2><span class="pill">${open} open</span></div>
+      <ul class="tasks">${S.tasks.map((t, i) => { const c = t.d === 'plan' ? 'brand' : t.d; return `<li><button class="task ${t.done ? 'done' : ''}" data-act="t:${i}" aria-pressed="${t.done}"><span class="cb">${t.done ? ic('check') : ''}</span><span class="tt">${esc(t.t)}</span><span class="tag" style="--c:var(--${c})">${t.d === 'plan' ? 'Planning' : D[t.d].name}</span></button></li>`; }).join('')}</ul>
+      <button class="add" data-act="log:task">${ic('plus')}Add next action</button>`;
+  }
+
+  function renderTrend() {
+    const W = 340, H = 200, pl = 34, pr = 14, pt = 12, pb = 26;
+    const x = (i) => pl + (i * (W - pl - pr)) / 3, y = (v) => pt + ((100 - clamp(v, 50, 100)) / 50) * (H - pt - pb);
+    const sc = scores();
+    const series = ['uni', 'ielts', 'gym', 'cali'].map((id) => ({ id, vals: [...S.hist[id], S.prev[id], sc[id]] }));
+    series.push({ id: 'life', vals: [...S.hist.life, lifeOf(S.prev), lifeOf(sc)] });
+    const grid = [50, 60, 70, 80, 90, 100].map((v) => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)" stroke-width="1"/><text x="${pl - 6}" y="${y(v) + 3}" text-anchor="end">${v}</text>`).join('');
+    const months = [-3, -2, -1, 0].map((o, i) => `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${mon(o).slice(0, 3)}</text>`).join('');
+    const lines = series.map((s) => {
+      const col = s.id === 'life' ? 'var(--brand)' : `var(--${s.id})`;
+      let d = '', pen = false;
+      s.vals.forEach((v, i) => { if (v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)} `; pen = true; });
+      const dots = s.vals.map((v, i) => v == null ? '' : `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${i === 3 ? 4 : 3}" style="fill:${i === 3 && !S.assessed ? 'var(--card-solid)' : col};stroke:${col}" stroke-width="${i === 3 ? 2 : 0}"/>`).join('');
+      return `<path d="${d}" fill="none" style="stroke:${col}" stroke-width="${s.id === 'life' ? 3 : 2}" ${s.id === 'life' ? 'stroke-dasharray="1 0" opacity=".9"' : ''} stroke-linecap="round" stroke-linejoin="round"/>${dots}`;
+    }).join('');
+    $('#s-trend').innerHTML = `
+      <div class="hd"><h2>${ic('trend')}Progress trend</h2></div>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly scores for University, IELTS, Gymnastics, Calisthenics and your Life Score, ${mon(-3)} to ${mon(0)}">${grid}${months}${lines}</svg>
+      <p class="legend-t">${series.map((s) => `<span style="--c:${s.id === 'life' ? 'var(--brand)' : `var(--${s.id})`}"><i class="${s.id === 'life' ? 'life' : ''}"></i>${s.id === 'life' ? 'Life Score' : D[s.id].name} <b>${R0(s.vals[3])}</b></span>`).join('')}</p>
+      <p class="foot">${S.assessed ? `${mon(0)} is saved from your assessment.` : `${mon(0)} is live (hollow dots) until you save this month's assessment.`} ${mon(-3)} has no University point: summer break.</p>`;
+  }
+
+  function renderVision() {
+    $('#s-vision').innerHTML = `<p class="eyebrow">My vision</p><blockquote>“${esc(VISION)}”</blockquote>`;
+    $('#sideVision').textContent = `“${VISION}”`;
+  }
+
+  const AREAS = [
+    { n: 'Health & Food', i: 'heart' }, { n: 'Reading', i: 'book' }, { n: 'Projects', i: 'folder' }, { n: 'Finance', i: 'wallet' },
+    { n: 'Social', i: 'users' }, { n: 'Memories', i: 'image' }, { n: 'Movies & Series', i: 'film' }, { n: 'Journal', i: 'pen' },
+  ];
+  function renderMore() {
+    $('#s-more').innerHTML = `
+      <div class="hd"><h2>More of your life</h2></div>
+      <p class="soft small" style="margin:-6px 0 14px">Everything LifeHub tracks today stays. These areas keep their own pages and do not count toward your Life Score.</p>
+      <div class="more-grid">${AREAS.map((a) => `<button class="area" data-act="area:${a.n}">${ic(a.i)}<span>${a.n}</span></button>`).join('')}</div>
+      <div class="hd" style="margin-top:22px"><h2>Control</h2></div>
+      <ul class="ctl">
+        <li><button data-act="recipe">${ic('sliders')}How much each domain counts${ic('chev', 'chev')}</button></li>
+        <li><button data-act="assess">${ic('chart')}${mon(0)} assessment${ic('chev', 'chev')}</button></li>
+        <li><button data-act="theme">${ic('moon')}Light or dark${ic('chev', 'chev')}</button></li>
+      </ul>`;
+  }
+
+  /* ---------- static chrome ---------- */
+  const NAV = [
+    { n: 'Dashboard', i: 'home', a: 'top', on: 1 }, { n: 'Assessment', i: 'chart', a: 'assess' }, { n: 'Goals', i: 'target', a: 'go:s-goals' },
+    { n: 'University', i: 'cap', a: 'd:uni' }, { n: 'IELTS', i: 'book', a: 'd:ielts' }, { n: 'Training', i: 'dumbbell', a: 'd:gym,cali' },
+    { n: 'Habits', i: 'checksq', a: 'go:s-habits' }, { n: 'Planning', i: 'calendar', a: 'go:s-plan' }, { n: 'Reflection', i: 'pen', a: 'log:reflect' },
+  ];
+  $('#nav').innerHTML = NAV.map((x) => `<button data-act="${x.a}" class="${x.on ? 'on' : ''}" title="${x.n}" ${x.on ? 'aria-current="page"' : ''}>${ic(x.i)}<span>${x.n}</span></button>`).join('');
+  $('#navMore').innerHTML = AREAS.filter((a) => a.n !== 'Journal').map((a) => `<button data-act="area:${a.n}" title="${a.n}">${ic(a.i)}<span>${a.n}</span></button>`).join('');
+  const TABS = [['today', 'home', 'Today'], ['domains', 'chart', 'Domains'], null, ['plan', 'calendar', 'Plan'], ['more', 'grid', 'More']];
+  $('#tabbar').innerHTML = TABS.map((t) => t ? `<button data-act="tab:${t[0]}" class="${t[0] === 'today' ? 'on' : ''}" ${t[0] === 'today' ? 'aria-current="page"' : ''}>${ic(t[1])}<span>${t[2]}</span></button>` : `<button class="fab" data-act="log:menu" aria-label="Log something">${ic('plus')}</button>`).join('');
+  $('#fabFloat').innerHTML = `${ic('plus')}Log`;
+  $('#sheetX').innerHTML = ic('x');
+  $('#dateChip').innerHTML = `${ic('calendar')}${NOW.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}`;
+
+  function renderAll() {
+    renderScore(); renderRadar(); renderInsight(); renderDomains(); renderDomainList(); renderGoals();
+    renderHabits(); renderMetrics(); renderPlan(); renderTasks(); renderTrend(); renderVision(); renderMore();
+  }
+
+  /* ---------- sheets ---------- */
+  const sheet = $('#sheet'), body = $('#sheetBody'), panel = $('.sheet-panel');
+  let lastFocus = null, closeTimer = null;
+  function openSheet(html) {
+    clearTimeout(closeTimer);
+    body.innerHTML = html;
+    panel.scrollTop = 0;
+    if (sheet.hidden) {
+      lastFocus = document.activeElement;
+      sheet.hidden = false;
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add('open')));
+    }
+    setTimeout(() => panel.focus({ preventScroll: true }), 30);
+  }
+  function closeSheet() {
+    sheet.classList.remove('open');
+    document.body.style.overflow = '';
+    closeTimer = setTimeout(() => { sheet.hidden = true; body.innerHTML = ''; }, 320);
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+  }
+
+  function recipeHtml() {
+    const sc = scores(), den = ORDER.reduce((a, id) => a + S.weights[id], 0), ls = lifeOf(sc);
+    return `<h2 class="sh-title" id="sheetTitle">Your Life Score is ${R0(ls)}</h2>
+      <p class="sh-lead">It is a weighted average of your 7 domains. You decide how much each one counts. Anything above 1× becomes this month's main focus.</p>
+      <div class="recipe-head"><span>Domain</span><span>Counts</span><span>Adds</span></div>
+      <ul class="recipe">${ORDER.map((id) => { const w = S.weights[id]; return `<li style="--c:var(--${id})">
+        <span class="r-n"><span class="dl-ic">${ic(D[id].icon)}</span><span>${D[id].name}<small>${R0(sc[id])} points</small></span></span>
+        <span class="stepper"><button data-act="w:${id}:-1" aria-label="Count ${D[id].name} less" ${w <= 0 ? 'disabled' : ''}>−</button><b>${w === 0 ? 'off' : w + '×'}</b><button data-act="w:${id}:1" aria-label="Count ${D[id].name} more" ${w >= 3 ? 'disabled' : ''}>+</button></span>
+        <span class="r-c">${den ? ((sc[id] * w) / den).toFixed(1) : '0'}</span></li>`; }).join('')}</ul>
+      <p class="r-total"><span>Life Score</span><b>${R0(ls)}</b></p>
+      <p class="sh-note">Each domain's own score is the average of its parts. Tap any domain to see them and where each number comes from.</p>`;
+  }
+
+  function extraHtml(id) {
+    if (id === 'uni') {
+      return `<h3 class="sh-sub">Courses this term</h3><table class="mini"><thead><tr><th>Course</th><th>Credits</th><th>Grade</th></tr></thead><tbody>${S.courses.map((c) => `<tr><td>${esc(c.n)}</td><td>${c.cr}</td><td>${c.g == null ? '<small>not graded</small>' : c.g.toFixed(2).replace(/0$/, '')}</td></tr>`).join('')}</tbody></table>`;
+    }
+    if (id === 'ielts') {
+      const keys = Object.keys(S.bands);
+      return `<h3 class="sh-sub">Mock tests</h3><table class="mini"><thead><tr><th>Test</th><th>L</th><th>R</th><th>W</th><th>S</th><th>All</th></tr></thead><tbody>${S.mocks.map((t) => { const lo = Math.min(...t.b); return `<tr><td>${esc(t.n)}<small>${esc(t.d)}</small></td>${t.b.map((b) => `<td class="${b === lo ? 'low' : ''}">${b.toFixed(1)}</td>`).join('')}<td><b>${(Math.round(avg(t.b) * 2) / 2).toFixed(1)}</b></td></tr>`; }).join('')}</tbody></table><p class="sh-note">Lowest band in each test is highlighted. ${keys.length} skills, target 8.5 by February 2027.</p>`;
+    }
+    if (id === 'gym' || id === 'cali') {
+      const list = id === 'gym' ? GYM_SKILLS : ['Muscle-up'];
+      return `<h3 class="sh-sub">Skill ladder</h3><ul class="ladder">${list.map((k) => { const at = STAGES.indexOf(S.skills[k]); return `<li><strong>${k}</strong><span class="steps">${STAGES.map((s, i) => `<span class="${i < at ? 'done' : i === at ? 'cur' : ''}">${s}</span>`).join('')}</span></li>`; }).join('')}</ul>`;
+    }
+    return '';
+  }
+
+  function domainHtml(ids) {
+    return ids.map((id, n) => {
+      const sc = score(id), d = R0(sc - S.prev[id]);
+      return `<section class="dsh" style="--c:var(--${id})">
+        <div class="dsh-top"><span class="dc-ic">${ic(D[id].icon)}</span><div><h2 class="sh-title" ${n === 0 ? 'id="sheetTitle"' : ''}>${D[id].name}</h2><p class="soft small">${d < 0 ? 'Down' : 'Up'} ${Math.abs(d)} since ${mon(-1)} · counts ${S.weights[id] === 0 ? 'nothing' : S.weights[id] + '×'} in your Life Score</p></div><span class="dc-ring">${ring(sc, 60, 7, id)}<b>${R0(sc)}</b></span></div>
+        <ul class="mlist">${M(id).map((x) => `<li><div class="ml-top"><span class="src ${x.src}"></span><span class="ml-k">${esc(x.k)}</span><span class="ml-v">${esc(x.v)}${x.u ? `<small>${x.u}</small>` : ''}</span></div>${x.info ? '' : `<span class="bar"><i style="width:${clamp(x.pct, 0, 100).toFixed(1)}%"></i></span>`}<p class="ml-how"><b>${SRC[x.src]}</b>${x.sub ? `, ${esc(x.sub)}` : ''}. ${esc(x.how)}</p></li>`).join('')}</ul>
+        ${extraHtml(id)}
+        ${LOGS.some((l) => l.d === id) ? `<div class="sh-actions">${LOGS.filter((l) => l.d === id).map((l) => `<button class="btn" data-act="log:${l.id}">${ic('plus')}${l.t}</button>`).join('')}</div>` : ''}
+      </section>`;
+    }).join('');
+  }
+
+  /* ---------- logging ---------- */
+  const tick = (name) => { const h = S.habits.find((x) => x.n === name); if (h) h.days[6] = 1; };
+  const bumpPlan = (d) => { const p = S.plan.find((x) => x.d === d); if (p) p.done = Math.min(p.n, p.done + 1); };
+  const BANDS = []; for (let b = 4; b <= 9; b += 0.5) BANDS.push(b.toFixed(1));
+  const LOGS = [
+    { id: 'ielts', d: 'ielts', i: 'headphones', t: 'IELTS practice', f: () => [
+      { id: 'skill', type: 'chips', label: 'Skill', opts: ['Listening', 'Reading', 'Writing', 'Speaking'], v: 'Writing' },
+      { id: 'min', type: 'chips', label: 'Minutes', opts: [15, 30, 45, 60, 90], v: 30 },
+      { id: 'note', type: 'text', label: 'What did you work on?', ph: 'Task 2 essay, opinion question' }],
+      apply: (v) => { S.m.ielts += R0(v.min / 7); S.skillWeek[v.skill]++; tick('IELTS practice'); bumpPlan('ielts'); return `${v.skill}, ${v.min} min. IELTS practice is ticked for today.`; } },
+    { id: 'mock', d: 'ielts', i: 'book', t: 'Mock test result', f: () => [
+      { id: 'name', type: 'text', label: 'Which test?', ph: 'Cambridge 19 · Test 1', v: 'Cambridge 19 · Test 1' },
+      ...Object.keys(S.bands).map((k) => ({ id: k, type: 'band', label: k, v: S.bands[k].toFixed(1) }))],
+      apply: (v) => { const k = Object.keys(S.bands); k.forEach((s) => { S.bands[s] = parseFloat(v[s]); }); S.mocks.unshift({ n: v.name || 'Mock test', d: NOW.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), b: k.map((s) => S.bands[s]) }); return `Bands saved. Overall is now ${overallBand().toFixed(1)}.`; } },
+    { id: 'study', d: 'uni', i: 'cap', t: 'Study session', f: () => [
+      { id: 'course', type: 'chips', label: 'Course', opts: S.courses.map((c) => c.n), v: S.courses[0].n },
+      { id: 'min', type: 'chips', label: 'Minutes', opts: [30, 45, 60, 90, 120], v: 60 },
+      { id: 'note', type: 'text', label: 'What did you cover?', ph: 'Chapter 6, pages 112–130' }],
+      apply: (v) => { S.m.study += R0(v.min / 7); tick('Study deep work'); bumpPlan('uni'); return `${v.min} min of ${v.course}. Study deep work is ticked for today.`; } },
+    { id: 'assign', d: 'uni', i: 'checksq', t: 'Assignment submitted', f: () => [{ id: 'name', type: 'text', label: 'Which one?', ph: 'Marketing, chapter 6 case study' }],
+      apply: () => { S.assign.done = Math.min(S.assign.total, S.assign.done + 1); bumpPlan('uni'); return `Assignments: ${S.assign.done} of ${S.assign.total} submitted.`; } },
+    { id: 'train', d: 'gym', i: 'figure', t: 'Training session', f: () => [
+      { id: 'kind', type: 'chips', label: 'Type', opts: ['Gymnastics', 'Calisthenics'], v: 'Gymnastics' },
+      { id: 'min', type: 'chips', label: 'Minutes', opts: [30, 45, 60, 90], v: 60 },
+      { id: 'note', type: 'text', label: 'Coach notes or corrections', ph: 'Keep shoulders open in the handstand' }],
+      apply: (v) => { S.m.training += v.min; S.sessions[v.kind === 'Gymnastics' ? 'gym' : 'cali']++; tick('Daily movement'); bumpPlan('gym'); return `${v.kind}, ${v.min} min. Daily movement is ticked for today.`; } },
+    { id: 'pb', d: 'cali', i: 'dumbbell', t: 'New personal best', f: () => [
+      { id: 'what', type: 'chips', label: 'What', opts: ['Pull-ups', 'Push-ups', 'Plank (seconds)', 'Front split (cm)'], v: 'Pull-ups' },
+      { id: 'val', type: 'number', label: 'Your number', v: S.pb.pullups + 1, min: 0, step: 1 }],
+      apply: (v) => { const key = { 'Pull-ups': 'pullups', 'Push-ups': 'pushups', 'Plank (seconds)': 'plank', 'Front split (cm)': 'split' }[v.what]; S.pb[key] = Math.max(0, R0(v.val)); return `${v.what}: ${S.pb[key]} saved.`; } },
+    { id: 'stage', d: 'gym', i: 'stairs', t: 'Skill stage', f: () => [
+      { id: 'skill', type: 'chips', label: 'Skill', opts: [...GYM_SKILLS, 'Muscle-up'], v: 'Aerial' },
+      { id: 'stage', type: 'chips', label: 'Where are you now?', opts: STAGES, v: 'Consistent' }],
+      apply: (v) => { S.skills[v.skill] = v.stage; return `${v.skill} is now ${v.stage}.`; } },
+    { id: 'body', d: 'well', i: 'bed', t: 'Sleep & steps', f: () => [
+      { id: 'sleep', type: 'chips', label: 'Last night (hours)', opts: [6, 6.5, 7, 7.5, 8, 8.5, 9], v: 8 },
+      { id: 'steps', type: 'number', label: 'Steps yesterday', v: 11000, min: 0, step: 100 }],
+      apply: (v) => { S.m.sleep = R0((S.m.sleep * 6 + v.sleep * 60) / 7); S.m.steps = R0((S.m.steps * 6 + v.steps) / 7 / 10) * 10; if (v.sleep >= 7) tick('7–8 h sleep'); return `Saved. Sleep now averages ${fmtMin(S.m.sleep)}.`; } },
+    { id: 'reflect', d: 'habits', i: 'pen', t: 'Reflection', f: () => [
+      { id: 'mood', type: 'chips', label: 'How was today?', opts: ['Low', 'Okay', 'Good', 'Great'], v: 'Good' },
+      { id: 'note', type: 'text', label: 'One line about today', ph: 'Finished the essay early and felt sharp' }],
+      apply: (v) => { const mv = { Low: 2, Okay: 3, Good: 4, Great: 5 }[v.mood]; S.m.mood = Math.round(((S.m.mood * 6 + mv) / 7) * 10) / 10; tick('Journal & plan'); return 'Reflection saved. Journal & plan is ticked for today.'; } },
+    { id: 'task', d: 'goals', i: 'plus', t: 'Next action', f: () => [
+      { id: 'name', type: 'text', label: 'What needs doing?', ph: 'Book a speaking mock' },
+      { id: 'dom', type: 'chips', label: 'Domain', opts: ['University', 'IELTS', 'Gymnastics', 'Calisthenics', 'Planning'], v: 'IELTS' }],
+      apply: (v) => { const id = Object.keys(D).find((k) => D[k].name === v.dom) || 'plan'; S.tasks.unshift({ t: v.name || 'New action', d: id, done: false }); return 'Added to your next actions.'; } },
+  ];
+
+  function logMenuHtml() {
+    return `<h2 class="sh-title" id="sheetTitle">Log something</h2>
+      <p class="sh-lead">Log it once. It ticks the matching habit and updates every score that depends on it.</p>
+      <div class="log-grid">${LOGS.map((l) => `<button class="log-tile" style="--c:var(--${l.d})" data-act="log:${l.id}">${ic(l.i)}<span>${l.t}</span><small>${D[l.d].name}</small></button>`).join('')}</div>`;
+  }
+  function fieldHtml(f) {
+    if (f.type === 'chips') {
+      return `<fieldset class="fld"><legend>${esc(f.label)}</legend><div class="chips">${f.opts.map((o, i) => `<label class="opt"><input type="radio" id="f-${f.id}-${i}" name="${f.id}" value="${esc(o)}" ${String(o) === String(f.v) ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('')}</div></fieldset>`;
+    }
+    if (f.type === 'band') {
+      return `<label class="fld"><span>${esc(f.label)}</span><select id="f-${f.id}" name="${f.id}">${BANDS.map((b) => `<option ${b === f.v ? 'selected' : ''}>${b}</option>`).join('')}</select></label>`;
+    }
+    if (f.type === 'number') {
+      return `<label class="fld"><span>${esc(f.label)}</span><input type="number" inputmode="numeric" id="f-${f.id}" name="${f.id}" value="${f.v}" min="${f.min}" step="${f.step}"></label>`;
+    }
+    return `<label class="fld"><span>${esc(f.label)}<span class="hint">Optional</span></span><input type="text" id="f-${f.id}" name="${f.id}" placeholder="${esc(f.ph || '')}" value="${esc(f.v || '')}" autocomplete="off"></label>`;
+  }
+  function logFormHtml(l) {
+    const fields = l.f();
+    const bands = fields.filter((f) => f.type === 'band');
+    const rest = fields.filter((f) => f.type !== 'band');
+    return `<button class="back" data-act="log:menu">${ic('chev')}All</button>
+      <h2 class="sh-title" id="sheetTitle">${l.t}</h2>
+      <form id="logForm" data-log="${l.id}" novalidate>
+        ${rest.map(fieldHtml).join('')}
+        ${bands.length ? `<div class="band-grid">${bands.map(fieldHtml).join('')}</div><div style="height:18px"></div>` : ''}
+        <button class="btn primary" type="submit">Save</button>
+      </form>`;
+  }
+
+  const SELF = [
+    { k: 'examReady', d: 'uni', q: 'Exam readiness', h: 'How ready do you feel for your exams?' },
+    { k: 'technique', d: 'gym', q: 'Gymnastics technique', h: 'How clean are your lines and landings?' },
+    { k: 'form', d: 'cali', q: 'Calisthenics form', h: 'How strict is your form when you are tired?' },
+    { k: 'feel', d: 'well', q: 'How you feel', h: 'Your energy and mood across the month.' },
+  ];
+  function assessHtml() {
+    return `<h2 class="sh-title" id="sheetTitle">${mon(0)} assessment</h2>
+      <p class="sh-lead">Four ratings only you can give. Everything else is measured from what you log. Saving also fixes ${mon(0)}'s point on your trend.</p>
+      <form id="assessForm" novalidate>
+        ${SELF.map((s) => `<fieldset class="fld"><legend>${s.q}<span class="hint">${s.h}</span></legend><div class="seg">${Array.from({ length: 10 }, (_, i) => `<label class="opt"><input type="radio" id="a-${s.k}-${i + 1}" name="${s.k}" value="${i + 1}" ${S.self[s.k] === i + 1 ? 'checked' : ''}><span>${i + 1}</span></label>`).join('')}</div></fieldset>`).join('')}
+        <button class="btn primary" type="submit">Save ${mon(0)} assessment</button>
+      </form>`;
+  }
+
+  /* ---------- toast ---------- */
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3400);
+  }
+
+  /* ---------- theme ---------- */
+  const root = document.documentElement;
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const paintThemeBtn = () => { $('#themeBtn').innerHTML = ic(isDark() ? 'sun' : 'moon'); };
+  function toggleTheme() { root.dataset.theme = isDark() ? 'light' : 'dark'; paintThemeBtn(); }
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', paintThemeBtn);
+
+  /* ---------- tabs ---------- */
+  const app = $('#app');
+  const TAB_TITLE = { domains: 'Domains', plan: 'Plan', more: 'More' };
+  function setTab(t) {
+    app.dataset.tab = t;
+    document.querySelectorAll('#tabbar [data-act^="tab:"]').forEach((b) => { const on = b.dataset.act === `tab:${t}`; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (TAB_TITLE[t]) $('#tabTitle').textContent = TAB_TITLE[t];
+    window.scrollTo({ top: 0 });
+  }
+  const isPhone = () => matchMedia('(max-width: 759.98px)').matches;
+
+  /* ---------- events ---------- */
+  function refocus(act) {
+    const el = [...document.querySelectorAll(`[data-act="${act}"]`)].find((x) => x.offsetParent !== null);
+    if (el) el.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    const a = el.dataset.act;
+    const hadFocus = document.activeElement === el;
+    if (a === 'close') return closeSheet();
+    if (a === 'recipe') return openSheet(recipeHtml());
+    if (a === 'assess') return openSheet(assessHtml());
+    if (a === 'theme') return toggleTheme();
+    if (a === 'top') { if (isPhone()) setTab('today'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (a.startsWith('tab:')) return setTab(a.slice(4));
+    if (a.startsWith('go:')) {
+      const sec = document.getElementById(a.slice(3));
+      if (isPhone()) setTab(sec.dataset.tab);
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (a.startsWith('d:')) return openSheet(domainHtml(a.slice(2).split(',')));
+    if (a === 'log:menu') return openSheet(logMenuHtml());
+    if (a.startsWith('log:')) { const l = LOGS.find((x) => x.id === a.slice(4)); if (l) openSheet(logFormHtml(l)); return; }
+    if (a.startsWith('area:')) return toast(`${a.slice(5)} keeps its own page in LifeHub. It is not part of this mockup yet.`);
+    if (a.startsWith('h:')) { const [, hi, di] = a.split(':'); const h = S.habits[+hi]; h.days[+di] = h.days[+di] ? 0 : 1; }
+    else if (a.startsWith('t:')) { const t = S.tasks[+a.slice(2)]; t.done = !t.done; }
+    else if (a.startsWith('p:')) { const [, i, j] = a.split(':').map(Number); const p = S.plan[i]; p.done = p.done === j + 1 ? j : j + 1; }
+    else if (a.startsWith('w:')) {
+      const [, id, dir] = a.split(':');
+      const next = clamp(S.weights[id] + 0.5 * Number(dir), 0, 3);
+      if (next === 0 && ORDER.filter((k) => k !== id).every((k) => S.weights[k] === 0)) return toast('At least one domain has to count.');
+      S.weights[id] = next;
+      renderAll();
+      body.innerHTML = recipeHtml();
+      refocus(a);
+      return;
+    } else return;
+    renderAll();
+    if (hadFocus) refocus(a);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !sheet.hidden) return closeSheet();
+    const t = e.target;
+    if ((e.key === 'Enter' || e.key === ' ') && t.getAttribute && t.getAttribute('role') === 'button' && t.tagName !== 'BUTTON') { e.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+    if (e.key === 'Tab' && !sheet.hidden) {
+      const f = [...panel.querySelectorAll('button, input, select, [tabindex="0"]')].filter((x) => !x.disabled && x.offsetParent !== null);
+      if (!f.length) return;
+      if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === panel)) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  document.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = e.target, fd = new FormData(form);
+    if (form.id === 'logForm') {
+      const l = LOGS.find((x) => x.id === form.dataset.log);
+      const v = {};
+      l.f().forEach((f) => { const raw = fd.get(f.id); v[f.id] = (f.type === 'number' || (f.type === 'chips' && typeof f.v === 'number')) ? Number(raw) : (raw == null ? '' : String(raw).trim()); });
+      const msg = l.apply(v);
+      renderAll(); closeSheet(); toast(msg);
+    } else if (form.id === 'assessForm') {
+      SELF.forEach((s) => { const raw = fd.get(s.k); if (raw) S.self[s.k] = Number(raw); });
+      S.assessed = true;
+      renderAll(); closeSheet(); toast(`${mon(0)} assessment saved. Your Life Score is ${R0(lifeScore())}.`);
+    }
+  });
+
+  paintThemeBtn();
+  renderAll();
+})();
+</script>
+
+</body>
+</html>
