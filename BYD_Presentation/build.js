@@ -7,14 +7,14 @@ const NOTES = require("./notes.js");
 const { applyTheme } = require(process.env.SKILL + "/scripts/apply_theme.js");
 
 const THEME = {
-  name: "Electric Dragon",
+  name: "Moon",
   headFontFace: "Tahoma",
   bodyFontFace: "Tahoma",
   colors: {
-    dk1: "0B0F1A", lt1: "FFFFFF", dk2: "151C2E", lt2: "A9B3C6",
-    accent1: "E4002B", accent2: "00C2A8", accent3: "F5B700",
-    accent4: "3D7BFF", accent5: "5B6680", accent6: "FF5C7A",
-    hlink: "00C2A8", folHlink: "A9B3C6",
+    dk1: "210635", lt1: "FFFFFF", dk2: "3A1158", lt2: "D9C3E3",
+    accent1: "D45CC8", accent2: "8C8EE6", accent3: "F5D5E0",
+    accent4: "6667AB", accent5: "7A6A9E", accent6: "7B337E",
+    hlink: "8C8EE6", folHlink: "D9C3E3",
   },
 };
 const H = THEME.colors;
@@ -34,28 +34,27 @@ function hexGrid(w, h, r, color, op) {
 }
 async function bg(kind) {
   const w = 1920, h = 1080;
-  let glows = "", mask = "";
-  if (kind === "title") {
-    glows = `<circle cx="420" cy="560" r="760" fill="url(#gr)"/><circle cx="1750" cy="120" r="620" fill="url(#gt)"/>`;
-    mask = `<radialGradient id="mk" cx="0.25" cy="0.5" r="0.55"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
-  } else if (kind === "close") {
-    glows = `<circle cx="960" cy="470" r="820" fill="url(#gr)"/><circle cx="1900" cy="1080" r="560" fill="url(#gt)"/>`;
-    mask = `<radialGradient id="mk" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
-  } else {
-    glows = `<circle cx="0" cy="1080" r="700" fill="url(#gr2)"/><circle cx="1920" cy="0" r="520" fill="url(#gt2)"/>`;
-    mask = `<radialGradient id="mk" cx="0.02" cy="0.98" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
-  }
+  const strong = kind !== "content";
+  const rings = (cx, cy, r0, n, col, op) => Array.from({ length: n }, (_, i) =>
+    `<circle cx="${cx}" cy="${cy}" r="${r0 + i * 38}" fill="none" stroke="${col}" stroke-width="${i % 3 ? 1 : 2}" stroke-opacity="${(op * (1 - i / n)).toFixed(3)}" ${i % 2 ? 'stroke-dasharray="4 10"' : ""}/>`).join("");
+  let deco = "";
+  if (kind === "title") deco = `<circle cx="430" cy="560" r="560" fill="url(#gp)"/>${rings(430, 560, 300, 9, "#F5D5E0", 0.35)}<circle cx="1800" cy="80" r="520" fill="url(#gb)"/>`;
+  else if (kind === "close") deco = `<circle cx="960" cy="420" r="700" fill="url(#gp)"/>${rings(960, 420, 260, 10, "#F5D5E0", 0.28)}<circle cx="1920" cy="1080" r="600" fill="url(#gb)"/>`;
+  else deco = `<circle cx="0" cy="1080" r="760" fill="url(#gp2)"/><circle cx="1920" cy="0" r="640" fill="url(#gb2)"/>${rings(1920, 0, 180, 7, "#8C8EE6", 0.18)}`;
+  let grid = "";
+  for (let x = 0; x <= w; x += 64) for (let y = 0; y <= h; y += 64) grid += `<circle cx="${x}" cy="${y}" r="1.3"/>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
   <defs>
-   <radialGradient id="gr"><stop offset="0" stop-color="#${H.accent1}" stop-opacity="0.38"/><stop offset="1" stop-color="#${H.accent1}" stop-opacity="0"/></radialGradient>
-   <radialGradient id="gt"><stop offset="0" stop-color="#${H.accent2}" stop-opacity="0.28"/><stop offset="1" stop-color="#${H.accent2}" stop-opacity="0"/></radialGradient>
-   <radialGradient id="gr2"><stop offset="0" stop-color="#${H.accent1}" stop-opacity="0.16"/><stop offset="1" stop-color="#${H.accent1}" stop-opacity="0"/></radialGradient>
-   <radialGradient id="gt2"><stop offset="0" stop-color="#${H.accent2}" stop-opacity="0.13"/><stop offset="1" stop-color="#${H.accent2}" stop-opacity="0"/></radialGradient>
-   ${mask}<mask id="m"><rect width="${w}" height="${h}" fill="url(#mk)"/></mask>
+   <linearGradient id="bgL" x1="0" y1="0" x2="1" y2="1">
+     <stop offset="0" stop-color="${strong ? "#4B2B7E" : "#2E0F4A"}"/><stop offset="0.45" stop-color="${strong ? "#3A0F55" : "#260A3F"}"/><stop offset="1" stop-color="#170326"/></linearGradient>
+   <radialGradient id="gp"><stop offset="0" stop-color="#D45CC8" stop-opacity="0.45"/><stop offset="1" stop-color="#7B337E" stop-opacity="0"/></radialGradient>
+   <radialGradient id="gb"><stop offset="0" stop-color="#8C8EE6" stop-opacity="0.40"/><stop offset="1" stop-color="#6667AB" stop-opacity="0"/></radialGradient>
+   <radialGradient id="gp2"><stop offset="0" stop-color="#D45CC8" stop-opacity="0.22"/><stop offset="1" stop-color="#7B337E" stop-opacity="0"/></radialGradient>
+   <radialGradient id="gb2"><stop offset="0" stop-color="#8C8EE6" stop-opacity="0.22"/><stop offset="1" stop-color="#6667AB" stop-opacity="0"/></radialGradient>
   </defs>
-  <rect width="${w}" height="${h}" fill="#${H.dk1}"/>
-  ${glows}
-  <g mask="url(#m)">${hexGrid(w, h, 46, "#8FA3C7", kind === "content" ? 0.16 : 0.2)}</g>
+  <rect width="${w}" height="${h}" fill="url(#bgL)"/>
+  <g fill="#F5D5E0" fill-opacity="${strong ? 0.10 : 0.07}">${grid}</g>
+  ${deco}
  </svg>`;
   return "image/png;base64," + (await sharp(Buffer.from(svg)).png().toBuffer()).toString("base64");
 }
@@ -77,6 +76,8 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
   pres.subject = "بازاریابی بین‌الملل";
   pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
   const C = pres.SchemeColor;
+  const MAP = { tx1: "dk1", tx2: "dk2", bg1: "lt1", bg2: "lt2" };
+  const hx = (c) => H[MAP[c] || c] || c;
   const S = pres.shapes;
 
   const BG_TITLE = await bg("title"), BG_CONTENT = await bg("content"), BG_CLOSE = await bg("close");
@@ -99,12 +100,14 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
   // text helper: right aligned RTL text box
   const T = (slide, text, o) => slide.addText(Array.isArray(text) ? text.map((r) => ({ text: r.text, options: { rtlMode: o.rtlMode ?? true, lang: "fa-IR", ...(r.options || {}) } })) : text, { isTextBox: true, margin: 0, align: "right", valign: "top", color: C.background1, fontSize: 14, ...base, ...o });
   const card = (slide, x, y, w, h, name, o = {}) => slide.addShape(S.ROUNDED_RECTANGLE, {
-    x, y, w, h, rectRadius: 0.12, fill: { color: C.text2, transparency: o.tr ?? 8 },
-    line: { color: o.line || C.accent5, width: 0.75, transparency: o.lineTr ?? 45 }, objectName: name,
+    x, y, w, h, rectRadius: 0.14, fill: { color: C.text2, transparency: o.tr ?? 30 },
+    line: { color: o.line || C.accent2, width: 1, transparency: o.lineTr ?? 55 }, objectName: name,
+    shadow: { type: "outer", color: hx(o.line || C.accent2), blur: 14, offset: 0, angle: 90, opacity: 0.35 },
   });
   const hex = async (slide, x, y, w, color, Ico, name, o = {}) => {
     const h = w * 0.866;
-    slide.addShape(S.HEXAGON, { x, y, w, h, fill: { color, transparency: o.tr ?? 0 }, line: { color, width: 0.5, transparency: 100 }, objectName: name });
+    slide.addShape(S.HEXAGON, { x, y, w, h, fill: { color, transparency: o.tr ?? 0 }, line: { color: C.background1, width: 1, transparency: 70 }, objectName: name,
+      shadow: { type: "outer", color: hx(color), blur: 18, offset: 0, angle: 90, opacity: 0.6 } });
     if (Ico) { const s = h * 0.5; slide.addImage({ data: await icon(Ico, o.icolor || H.lt1), x: x + (w - s) / 2, y: y + (h - s) / 2, w: s, h: s, objectName: name + "i" }); }
   };
   const tag = (slide, n, label) => {
@@ -121,7 +124,7 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
     catAxisLabelColor: H.lt2, valAxisLabelColor: H.lt2, catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt",
     dataLabelFontFace: "+mn-lt", titleFontFace: "+mn-lt", legendFontFace: "+mn-lt", catAxisLabelFontSize: 13, valAxisLabelFontSize: 11,
     dataLabelColor: H.lt1, dataLabelFontSize: 13, dataLabelFontBold: true, showValue: true,
-    valGridLine: { color: "2A3350", size: 0.5 }, catGridLine: { style: "none" }, catAxisLineShow: false, valAxisLineShow: false,
+    valGridLine: { color: "4A2A6E", size: 0.5 }, catGridLine: { style: "none" }, catAxisLineShow: false, valAxisLineShow: false,
     showTitle: false,
   };
 
@@ -238,8 +241,8 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
     const nodes = [
       [4.867, 1.55, "شرایط عوامل تولید", "نیروی کار مهندسی فراوان و ارزان، مواد اولیه فرآوری‌شده", C.accent2],
       [8.9, 3.55, "شرایط تقاضا", "بازار عظیم شهری و مصرف‌کننده فناوری‌دوست و سخت‌گیر", C.accent3],
-      [4.867, 5.45, "صنایع مرتبط و پشتیبان", "خوشه‌های باتری، الکترونیک و تراشه در کنار هم", C.accent4],
-      [0.85, 3.55, "استراتژی، ساختار و رقابت", "جنگ قیمت داخلی؛ فقط کارآمدترین‌ها باقی می‌مانند", C.accent6],
+      [4.867, 5.45, "صنایع مرتبط و پشتیبان", "خوشه‌های باتری، الکترونیک و تراشه در کنار هم", C.accent1],
+      [0.85, 3.55, "استراتژی، ساختار و رقابت", "جنگ قیمت داخلی؛ فقط کارآمدترین‌ها باقی می‌مانند", C.accent2],
     ];
     nodes.forEach((n, i) => {
       const nm = `a0${i + 3}_zoom_n${i}`;
@@ -360,7 +363,7 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
       card(s, x, 1.65, w, 3.75, nm);
       await hex(s, x + (w - 1.1) / 2, 1.9, 1.1, k[i][4], k[i][3], nm + "h", { icolor: k[i][4] === C.accent3 ? H.dk1 : H.lt1 });
       T(s, k[i][0], { x: x + 0.2, y: 2.9, w: w - 0.4, h: 0.75, fontSize: 16, valign: "middle", bold: true, align: "center", objectName: nm + "t" });
-      T(s, k[i][1], { x: x + 0.2, y: 3.68, w: w - 0.4, h: 0.35, fontSize: 12, color: k[i][4], bold: true, align: "center", objectName: nm + "s" });
+      T(s, k[i][1], { x: x + 0.2, y: 3.68, w: w - 0.4, h: 0.35, fontSize: 12, color: k[i][4] === C.accent4 ? C.accent2 : k[i][4], bold: true, align: "center", objectName: nm + "s" });
       T(s, k[i][2], { x: x + 0.2, y: 4.08, w: w - 0.4, h: 1.25, fontSize: 14, color: C.background2, align: "center", objectName: nm + "b" });
     }
     s.addShape(S.ROUNDED_RECTANGLE, { x: 0.6, y: 5.65, w: 12.13, h: 1.05, rectRadius: 0.12, fill: { color: C.accent1, transparency: 82 }, line: { color: C.accent1, width: 1 }, objectName: "a05_wipeL_risk" });
