@@ -168,5 +168,10 @@ for item in zin.infolist():
         xml = xml.replace(anchor, anchor + transition(n) + timing(shapes), 1)
         data = xml.encode("utf8")
         print(f"slide {n}: {len(shapes)} animated shapes, transition {TRANS.get(n, ('', 'morph'))[1]}")
+    if re.match(r"ppt/theme/theme\d+\.xml$", item.filename):
+        x = data.decode("utf8")
+        x = x.replace('<a:cs typeface=""/>', '<a:cs typeface="B Nazanin"/>')
+        x = re.sub(r'<a:font script="Arab" typeface="[^"]*"/>', '<a:font script="Arab" typeface="B Nazanin"/>', x)
+        data = x.encode("utf8")
     zout.writestr(item, data)
 zout.close()

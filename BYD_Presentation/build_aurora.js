@@ -8,8 +8,8 @@ const { applyTheme } = require(process.env.SKILL + "/scripts/apply_theme.js");
 
 const THEME = {
   name: "Moon Aurora",
-  headFontFace: "Tahoma",
-  bodyFontFace: "Tahoma",
+  headFontFace: "B Nazanin",
+  bodyFontFace: "B Nazanin",
   colors: {
     dk1: "210635", lt1: "FFFFFF", dk2: "420D4B", lt2: "F5D5E0",
     accent1: "C2399F", accent2: "6667AB", accent3: "7B337E",
@@ -19,6 +19,7 @@ const THEME = {
 };
 const H = THEME.colors;
 const W = 13.333, HT = 7.5;
+const FONT = "B Nazanin", FS = (n) => n;
 
 // ---------- background images ----------
 function hexPath(cx, cy, r) {
@@ -105,15 +106,15 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
   pres.defineSlideMaster({
     title: "Content", background: { data: BG_CONTENT },
     objects: [
-      { placeholder: { options: { name: "title", type: "title", x: 3.2, y: 0.42, w: 9.53, h: 0.9, align: "right", valign: "middle", fontSize: 32, bold: true, color: C.text1, margin: 0, ...base }, text: "" } },
-      { text: { text: "درس بازاریابی بین‌الملل  |  آذر ۱۴۰۵", options: { x: 7.0, y: 6.98, w: 5.73, h: 0.3, fontSize: 10, color: C.accent5, align: "right", margin: 0, ...base } } },
+      { placeholder: { options: { name: "title", type: "title", x: 3.2, y: 0.42, w: 9.53, h: 0.9, align: "right", valign: "middle", fontSize: 32, bold: true, color: C.text1, fontFace: FONT, margin: 0, ...base }, text: "" } },
+      { text: { text: "درس بازاریابی بین‌الملل  |  آذر ۱۴۰۵", options: { x: 7.0, y: 6.98, w: 5.73, h: 0.3, fontSize: 11, fontFace: FONT, color: C.accent5, align: "right", margin: 0, ...base } } },
     ],
-    slideNumber: { x: 0.6, y: 6.98, w: 0.6, h: 0.3, fontSize: 10, color: C.accent5, align: "left" },
+    slideNumber: { x: 0.6, y: 6.98, w: 0.6, h: 0.3, fontSize: 11, fontFace: FONT, color: C.accent5, align: "left" },
   });
   pres.defineSlideMaster({ title: "Closing", background: { data: BG_CLOSE }, objects: [] });
 
   // text helper: right aligned RTL text box
-  const T = (slide, text, o) => slide.addText(Array.isArray(text) ? text.map((r) => ({ text: r.text, options: { rtlMode: o.rtlMode ?? true, lang: "fa-IR", ...(r.options || {}) } })) : text, { isTextBox: true, margin: 0, align: "right", valign: "top", color: C.text1, fontSize: 14, ...base, ...o });
+  const T = (slide, text, o) => slide.addText(Array.isArray(text) ? text.map((r) => ({ text: r.text, options: { rtlMode: o.rtlMode ?? true, lang: "fa-IR", fontFace: FONT, ...(r.options || {}), ...(r.options && r.options.fontSize ? { fontSize: FS(r.options.fontSize) } : {}) } })) : text, { fontFace: FONT, isTextBox: true, margin: 0, align: "right", valign: "top", color: C.text1, fontSize: 14, ...base, ...o, fontSize: FS(o.fontSize ?? 14) });
   const card = (slide, x, y, w, h, name, o = {}) => slide.addShape(S.ROUNDED_RECTANGLE, {
     x, y, w, h, rectRadius: 0.14, fill: { color: C.background1, transparency: o.tr ?? 18 },
     line: { color: o.line || C.background1, width: 1.25, transparency: o.line ? (o.lineTr ?? 40) : 0 }, objectName: name,
@@ -138,8 +139,8 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
   };
   const notes = (s, i) => s.addNotes(NOTES[i].text.join("\n\n"));
   const chartBase = {
-    catAxisLabelColor: H.accent5, valAxisLabelColor: H.accent5, catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt",
-    dataLabelFontFace: "+mn-lt", titleFontFace: "+mn-lt", legendFontFace: "+mn-lt", catAxisLabelFontSize: 13, valAxisLabelFontSize: 11,
+    catAxisLabelColor: H.accent5, valAxisLabelColor: H.accent5, catAxisLabelFontFace: FONT, valAxisLabelFontFace: FONT,
+    dataLabelFontFace: FONT, titleFontFace: FONT, legendFontFace: FONT, catAxisLabelFontSize: 13, valAxisLabelFontSize: 11,
     dataLabelColor: H.dk1, dataLabelFontSize: 13, dataLabelFontBold: true, showValue: true,
     valGridLine: { color: "E6DDF0", size: 0.5 }, catGridLine: { style: "none" }, catAxisLineShow: false, valAxisLineShow: false,
     showTitle: false,
