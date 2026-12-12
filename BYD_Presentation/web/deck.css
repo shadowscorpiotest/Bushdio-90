@@ -299,3 +299,28 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(194,57,159,.6);
 @media print { .bg-base, .aurora, .bg-grid, .chapter-tag, .footer, .pageno { display: none; } .rv { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; }
   .grow { width: var(--v) !important; } .growy { height: var(--v) !important; } .slide { background: linear-gradient(135deg, #fbf8fd, #f3edf8) !important; } .progress, .notes, .help, .edit-toggle, .edit-hotzone { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .blob { transition: none; } .slide.active.go, .slide.leaving.go { animation: none; } }
+
+/* === 4. ENTRY MODES === */
+.steps { display: flex; align-items: flex-end; gap: 30px; height: 345px; }
+.step { flex: 1; height: var(--h); display: flex; align-items: flex-start; gap: 20px; padding: 26px 28px; border: 2px solid color-mix(in srgb, var(--c), transparent 55%); }
+.step h4 { font-size: 30px; } .step p { font-size: 23px; line-height: 1.5; margin-top: 6px; }
+.commit { position: relative; margin: 26px 12px 0; border-top: 4px solid var(--plum); text-align: center; }
+.commit::after { content: ""; position: absolute; left: -6px; top: -12px; border: 10px solid transparent; border-right: 18px solid var(--plum); border-left: 0; }
+.commit span { display: inline-block; margin-top: 8px; font-size: 24px; font-weight: 800; color: var(--plum); }
+.theory { margin-top: 28px; } .theory .card { align-items: flex-start; padding: 28px 36px; }
+.theory h4 { margin-bottom: 8px; } .theory p { font-size: 24px; line-height: 1.55; } .theory p b { color: var(--ink); }
+
+/* === 11. MARKETING MIX === */
+.mixc { display: flex; flex-direction: column; align-items: center; text-align: center; height: 590px; gap: 8px; padding: 30px 30px; }
+.mixc h3 { font-size: 36px; margin: 6px 0 8px; }
+.mixc .lab { font-size: 22px; font-weight: 800; align-self: flex-start; margin-top: 8px; }
+.mixc p { font-size: 25px; line-height: 1.5; text-align: right; align-self: stretch; }
+
+/* === 18. SWOT === */
+.swot { gap: 30px; } .sw { height: 372px; border: 2px solid color-mix(in srgb, var(--c), transparent 55%); padding: 30px 40px; }
+.sw-head { display: flex; align-items: center; gap: 24px; margin-bottom: 18px; }
+.letter { width: 84px; height: 84px; flex: 0 0 84px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 900 44px/1 "Vazirmatn", sans-serif;
+  background: radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--c), #fff 45%), var(--c) 60%); box-shadow: 0 10px 22px color-mix(in srgb, var(--c), transparent 55%); }
+.sw ul { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.sw li { font-size: 27px; color: var(--ink); padding-right: 34px; position: relative; }
+.sw li::before { content: ""; position: absolute; right: 0; top: 17px; width: 16px; height: 16px; border-radius: 50%; background: var(--c); }

@@ -137,7 +137,8 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
     s.addText(title, { placeholder: "title", ...base });
     return s;
   };
-  const notes = (s, i) => s.addNotes(NOTES[i].text.join("\n\n"));
+  let noteI = 0;
+  const notes = (s) => s.addNotes(NOTES[noteI++].text.join("\n\n"));
   const chartBase = {
     catAxisLabelColor: H.accent5, valAxisLabelColor: H.accent5, catAxisLabelFontFace: FONT, valAxisLabelFontFace: FONT,
     dataLabelFontFace: FONT, titleFontFace: FONT, legendFontFace: FONT, catAxisLabelFontSize: 13, valAxisLabelFontSize: 11,
@@ -167,7 +168,7 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
       { text: "استاد: ", options: { color: C.accent5 } }, { text: "[نام استاد]", options: { breakLine: true } },
       { text: "[نام دانشگاه]  |  آذر ۱۴۰۵", options: { color: C.accent5 } },
     ], { x: 5.6, y: 5.4, w: 7.13, h: 1.3, fontSize: 15, lineSpacingMultiple: 1.25, objectName: "a08_fade_info" });
-    notes(s, 0);
+    notes(s);
   }
 
   // ================= 2. AGENDA =================
@@ -189,7 +190,7 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
       T(s, P(i + 1), { x: x + 0.25, y: y + 0.2, w: 1.2, h: 0.9, fontSize: 40, bold: true, color: C.accent5, align: "left", rtlMode: false, objectName: nm + "n" });
       T(s, items[i][0], { x: x + 0.25, y: y + 1.2, w: w - 0.5, h: 0.85, fontSize: 17, bold: true, valign: "middle", objectName: nm + "t" });
     }
-    notes(s, 1);
+    notes(s);
   }
 
   // ================= 3. BYD AT A GLANCE =================
@@ -219,7 +220,41 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
       T(s, tl[i][0], { x: cx - 1.0, y: 3.85, w: 2.0, h: 0.5, fontSize: 20, bold: true, color: last ? C.accent1 : C.accent3, align: "center", objectName: nm + "y" });
       T(s, tl[i][1], { x: cx - 0.95, y: 5.2, w: 1.9, h: 1.2, fontSize: 14, align: "center", objectName: nm + "d" });
     }
-    notes(s, 2);
+    notes(s);
+  }
+
+
+  // ================= 4. ENTRY MODES (NEW) =================
+  {
+    const s = content("مسیر جهانی‌شدن BYD: شیوه‌های ورود", "مقدمه");
+    const steps = [
+      ["صادرات اولیه", "اتوبوس برقی و باتری؛ نخستین حضور در بازارهای غربی", fa.FaBoxOpen, C.accent5],
+      ["شریک توزیع محلی", "واردکنندگان محلی: نروژ ۲۰۲۱، استرالیا و تایلند ۲۰۲۲", fa.FaHandshake, C.accent2],
+      ["شبکه فروش", "شعبه‌های ملی BYD و گسترش سریع نمایندگی‌ها", fa.FaStore, C.accent3],
+      ["تولید محلی", "سرمایه‌گذاری مستقیم: تایلند، ازبکستان، برزیل، مجارستان", fa.FaIndustry, C.accent1],
+    ];
+    for (let i = 0; i < 4; i++) {
+      const w = 2.85, h = 1.45 + i * 0.25, x = 0.6 + (3 - i) * 3.093, y = 3.95 - h, nm = `a0${i + 1}_zoom_st${i}`;
+      card(s, x, y, w, h, nm, { line: steps[i][3], lineTr: 45 });
+      await hex(s, x + w - 0.74, y + 0.16, 0.58, steps[i][3], steps[i][2], nm + "h");
+      T(s, steps[i][0], { x: x + 0.15, y: y + 0.17, w: w - 0.95, h: 0.5, fontSize: 16, bold: true, color: steps[i][3], valign: "middle", objectName: nm + "t" });
+      T(s, steps[i][1], { x: x + 0.15, y: y + 0.78, w: w - 0.3, h: 0.6, fontSize: 12.5, color: C.accent5, objectName: nm + "b" });
+    }
+    s.addShape(S.LINE, { x: 0.75, y: 4.15, w: 11.85, h: 0, line: { color: C.accent3, width: 2, beginArrowType: "triangle" }, objectName: "a05_wipeL_arrow" });
+    T(s, "افزایش تعهد منابع، کنترل و ریسک", { x: 3.9, y: 4.2, w: 5.5, h: 0.35, fontSize: 12, bold: true, color: C.accent3, align: "center", objectName: "a05_wipeL_arrowt" });
+    const th = [
+      [6.84, "مدل اوپسالا (Johanson & Vahlne)", [["", "ورود تدریجی: از تعهد کم به تعهد زیاد و از بازارهای آشنا به دورتر، همراه با یادگیری از بازار"], ["BYD: ", "اتوبوس و باتری ← واردکننده محلی ← شعبه ← کارخانه"]], fa.FaStairs, C.accent2, "a06"],
+      [0.6, "پارادایم OLI دانینگ", [["مالکیت: ", "فناوری باتری و مزیت هزینه"], ["مکان: ", "مجارستان برای دسترسی بدون تعرفه به اروپا"], ["درونی‌سازی: ", "کارخانه و کشتی خودی به‌جای واگذاری لیسانس"]], fa.FaCubes, C.accent1, "a07"],
+    ];
+    for (const t of th) {
+      const nm = `${t[5]}_zoom_th`;
+      card(s, t[0], 4.75, 5.89, 1.95, nm);
+      await hex(s, t[0] + 5.89 - 1.05, 4.95, 0.85, t[4], t[3], nm + "h");
+      T(s, t[1], { x: t[0] + 0.25, y: 4.88, w: 4.5, h: 0.45, fontSize: 16, bold: true, color: t[4], objectName: nm + "t" });
+      T(s, t[2].flatMap(([k, v], j) => [...(k ? [{ text: k, options: { bold: true, color: C.text1 } }] : []), { text: v, options: { breakLine: j < t[2].length - 1 } }]),
+        { x: t[0] + 0.25, y: 5.35, w: 4.55, h: 1.25, fontSize: 12.5, color: C.accent5, lineSpacingMultiple: 1.1, objectName: nm + "b" });
+    }
+    notes(s);
   }
 
   // ================= 4. FOUR PILLARS =================
@@ -241,7 +276,7 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
       T(s, p[i][0], { x: x + 0.3, y: y + 0.32, w: w - 1.9, h: 0.5, fontSize: 20, bold: true, objectName: nm + "t" });
       T(s, p[i][1], { x: x + 0.3, y: y + 0.92, w: w - 1.9, h: 1.2, fontSize: 14, color: C.accent5, lineSpacingMultiple: 1.2, objectName: nm + "b" });
     }
-    notes(s, 3);
+    notes(s);
   }
 
   // ================= 5. PORTER DIAMOND =================
@@ -275,7 +310,7 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
       T(s, g[1], { x: g[0] + 0.2, y: 1.67, w: 2.9, h: 0.4, fontSize: 15, bold: true, objectName: nm + "t" });
       T(s, g[2], { x: g[0] + 0.2, y: 2.08, w: 2.9, h: 0.62, fontSize: 13, color: C.accent5, objectName: nm + "b" });
     });
-    notes(s, 4);
+    notes(s);
   }
 
   // ================= 6. BATTERY SHARE =================
@@ -303,7 +338,7 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
     card(s, 8.3, 5.5, 4.43, 1.2, "a04_fade_lfp", { line: C.accent2, lineTr: 30 });
     await hex(s, 11.8, 5.72, 0.8, C.accent2, fa.FaFlask, "a04_fade_lfph");
     T(s, [{ text: "شیمی LFP: ", options: { bold: true, color: C.accent2 } }, { text: "بدون کبالت و نیکل؛ ارزان‌تر و ایمن‌تر" }], { x: 8.5, y: 5.6, w: 3.15, h: 1.0, fontSize: 14, valign: "middle", objectName: "a04_fade_lfpt" });
-    notes(s, 5);
+    notes(s);
   }
 
   // ================= 7. VERTICAL INTEGRATION =================
@@ -333,7 +368,7 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
       T(s, t[1], { x: x + 0.2, y: 5.3, w: 3.41, h: 0.75, fontSize: 14, align: "center", color: C.accent5, objectName: nm + "l" });
     });
     T(s, "منبع: تحلیل قطعه‌به‌قطعه BYD Seal توسط UBS، ۲۰۲۳", { x: 0.6, y: 6.4, w: 12.13, h: 0.3, fontSize: 10, color: C.accent5, objectName: "a10_fade_src" });
-    notes(s, 6);
+    notes(s);
   }
 
   // ================= 8. TWO PRICES =================
@@ -363,7 +398,7 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
       await hex(s, 12.03, y + 0.05, 0.7, C.accent2, pts[i][0], nm + "h");
       T(s, pts[i][1], { x: 8.5, y, w: 3.4, h: 0.8, fontSize: 14, valign: "middle", objectName: nm + "t" });
     }
-    notes(s, 7);
+    notes(s);
   }
 
   // ================= 9. PRICING TOOLKIT =================
@@ -388,7 +423,34 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
     s.addImage({ data: await icon(fa.FaTriangleExclamation, H.accent1), x: 12.05, y: 5.9, w: 0.55, h: 0.55, objectName: "a05_wipeL_riski" });
     T(s, [{ text: "ریسک: ", options: { bold: true, color: C.accent1 } }, { text: "کاهش‌های ناگهانی قیمت در تایلند (۲۰۲۴) خشم خریداران قبلی را برانگیخت؛ جنگ قیمت سهم بازار می‌خرد اما به ارزش برند و اعتماد آسیب می‌زند." }],
       { x: 0.85, y: 5.7, w: 11.0, h: 0.95, fontSize: 14, valign: "middle", objectName: "a05_wipeL_riskt" });
-    notes(s, 8);
+    notes(s);
+  }
+
+
+  // ================= 11. MARKETING MIX ADAPTATION (NEW) =================
+  {
+    const s = content("آمیخته بازاریابی: جهانی یا محلی؟", "استراتژی قیمت‌گذاری");
+    tag(s, 3, "آمیخته بازاریابی");
+    const m = [
+      ["محصول", "پلتفرم e‑Platform 3.0 و باتری Blade در همه بازارها", "فرمان راست، تأکید بر هیبرید پلاگین و نام‌گذاری محلی مدل‌ها", fa.FaCarSide, C.accent1],
+      ["قیمت", "ارزش بالا در ازای قیمت و تجهیزات کامل استاندارد", "نفوذی در بازارهای نوظهور، رقابت‌محور در اروپا", fa.FaTags, C.accent2],
+      ["توزیع", "تکیه بر شرکای محلی و شبکه نمایندگی، نه فروش آنلاین مستقیم", "فروش ناوگانی: همکاری با Sixt در اروپا، اتوبوس و تاکسی برقی", fa.FaRoute, C.accent3],
+      ["ترفیع", "اسپانسری ورزشی جهانی (یورو ۲۰۲۴)", "اروپا: «فناوری و کیفیت»؛ بازارهای نوظهور: «ارزش و دسترسی»", fa.FaBullhorn, C.accent4],
+    ];
+    for (let i = 0; i < 4; i++) {
+      const x = 0.6 + (3 - i) * 3.11, w = 2.8, nm = `a0${i + 1}_zoom_m${i}`;
+      card(s, x, 1.65, w, 3.95, nm);
+      await hex(s, x + (w - 0.95) / 2, 1.82, 0.95, m[i][4], m[i][3], nm + "h");
+      T(s, m[i][0], { x: x + 0.2, y: 2.7, w: w - 0.4, h: 0.45, fontSize: 18, bold: true, align: "center", valign: "middle", objectName: nm + "t" });
+      T(s, "هسته جهانی", { x: x + 0.2, y: 3.22, w: w - 0.4, h: 0.3, fontSize: 12, bold: true, color: C.accent2, objectName: nm + "s" });
+      T(s, m[i][1], { x: x + 0.2, y: 3.52, w: w - 0.4, h: 0.8, fontSize: 12.5, color: C.accent5, objectName: nm + "b" });
+      T(s, "لبه محلی", { x: x + 0.2, y: 4.38, w: w - 0.4, h: 0.3, fontSize: 12, bold: true, color: C.accent1, objectName: nm + "l" });
+      T(s, m[i][2], { x: x + 0.2, y: 4.68, w: w - 0.4, h: 0.85, fontSize: 12.5, color: C.accent5, objectName: nm + "d" });
+    }
+    s.addShape(S.ROUNDED_RECTANGLE, { x: 0.6, y: 5.85, w: 12.13, h: 0.85, rectRadius: 0.12, fill: { color: C.accent3, transparency: 85 }, line: { color: C.accent3, width: 1 }, objectName: "a05_wipeL_ins" });
+    T(s, [{ text: "رویکرد «گلوکال»: ", options: { bold: true, color: C.accent3 } }, { text: "فناوری و پلتفرم استاندارد برای صرفه‌جویی مقیاس؛ محصول، کانال و پیام محلی برای پذیرش بازار." }],
+      { x: 0.85, y: 5.85, w: 11.63, h: 0.85, fontSize: 14, valign: "middle", objectName: "a05_wipeL_inst" });
+    notes(s);
   }
 
   // ================= 10. BYD vs TESLA =================
@@ -419,7 +481,7 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
       T(s, m[i][0], { x: 8.4, y: y + 0.15, w: 3.2, h: 0.42, fontSize: 16, bold: true, objectName: nm + "t" });
       T(s, m[i][1], { x: 8.4, y: y + 0.57, w: 3.2, h: 0.7, fontSize: 13, color: C.accent5, objectName: nm + "b" });
     }
-    notes(s, 9);
+    notes(s);
   }
 
   // ================= 11. EUROPE MATRIX =================
@@ -451,7 +513,7 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
     s.addShape(S.ROUNDED_RECTANGLE, { x: 0.98, y: 6.0, w: 11.75, h: 0.72, rectRadius: 0.12, fill: { color: C.accent3, transparency: 85 }, line: { color: C.accent3, width: 1 }, objectName: "a08_wipeL_ins" });
     T(s, [{ text: "جمع‌بندی: ", options: { bold: true, color: C.accent3 } }, { text: "مزیت BYD در هزینه و تنوع است؛ جنگ اصلی در اروپا جنگ قیمت نیست، جنگ اعتماد و دسترسی است." }],
       { x: 1.2, y: 6.0, w: 11.3, h: 0.72, fontSize: 14, valign: "middle", objectName: "a08_wipeL_inst" });
-    notes(s, 10);
+    notes(s);
   }
 
   // ================= 12. TARIFF WALL =================
@@ -474,7 +536,7 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
     card(s, 7.2, 5.6, 5.53, 1.1, "a03_zoom_note", { line: C.accent3, lineTr: 20 });
     T(s, [{ text: "+۱۰٪ ", options: { bold: true, color: C.accent3, fontSize: 22 } }, { text: "تعرفه پایه اروپا روی همه این نرخ‌ها اضافه می‌شود؛ BYD در مجموع ۲۷٪" }],
       { x: 7.4, y: 5.6, w: 5.13, h: 1.1, fontSize: 14, valign: "middle", objectName: "a03_zoom_notet" });
-    notes(s, 11);
+    notes(s);
   }
 
   // ================= 13. BYD RESPONSE =================
@@ -503,7 +565,7 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
       T(s, r[i][0], { x, y: y + 0.05, w: w - 1.25, h: 0.45, fontSize: 17, bold: true, objectName: nm + "t" });
       T(s, r[i][1], { x, y: y + 0.52, w: w - 1.25, h: 0.85, fontSize: 14, color: C.accent5, objectName: nm + "b" });
     }
-    notes(s, 12);
+    notes(s);
   }
 
   // ================= 14. COUNTRY OF ORIGIN =================
@@ -530,7 +592,7 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
     s.addShape(S.ROUNDED_RECTANGLE, { x: 0.6, y: 5.85, w: 12.13, h: 0.85, rectRadius: 0.12, fill: { color: C.background1 }, line: { color: C.accent3, width: 1 }, objectName: "a04_wipeL_ins" });
     T(s, [{ text: "درس تاریخ: ", options: { bold: true, color: C.accent3 } }, { text: "«ساخت ژاپن» در دهه ۱۹۶۰ هم یعنی ارزان و بی‌کیفیت؛ تویوتا و هوندا آن را به نشان کیفیت تبدیل کردند." }],
       { x: 0.85, y: 5.85, w: 11.63, h: 0.85, fontSize: 14, valign: "middle", objectName: "a04_wipeL_inst" });
-    notes(s, 13);
+    notes(s);
   }
 
   // ================= 15. BRAND TACTICS =================
@@ -553,11 +615,35 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
       T(s, t[i][0], { x: x + 0.3, y: y + 0.22, w: w - 1.8, h: 0.45, fontSize: 18, bold: true, objectName: nm + "t" });
       T(s, t[i][1], { x: x + 0.3, y: y + 0.72, w: w - 1.8, h: 0.6, fontSize: 14, color: C.accent5, objectName: nm + "b" });
     }
-    notes(s, 14);
+    notes(s);
   }
 
   // ================= 16. LESSONS =================
   pres.addSection({ title: "جمع‌بندی" });
+
+  // ================= 18. SWOT (NEW) =================
+  {
+    const s = content("تحلیل SWOT: BYD در مسیر جهانی‌شدن", "جمع‌بندی");
+    const q = [
+      [6.84, 1.6, "S", "نقاط قوت", ["یکپارچگی عمودی و مزیت هزینه حدود ۲۵٪", "فناوری باتری Blade و شیمی LFP", "سبد گسترده برقی و هیبرید پلاگین"], C.accent2],
+      [0.6, 1.6, "W", "نقاط ضعف", ["شناخت برند و خدمات پس از فروش ضعیف خارج از چین", "ارزش فروش مجدد نامطمئن", "وابستگی به بازار داخلی درگیر جنگ قیمت"], C.accent6],
+      [6.84, 4.2, "O", "فرصت‌ها", ["بازارهای نوظهور: آسه‌آن، آمریکای لاتین، خاورمیانه", "تقاضای جهانی برای خودروی برقی ارزان", "تولید محلی و برچسب «ساخت اروپا»"], C.accent4],
+      [0.6, 4.2, "T", "تهدیدها", ["تعرفه‌ها و موج حمایت‌گرایی", "ریسک ژئوپلیتیک و نگرانی امنیت داده", "رقبای چینی (Geely، Chery، MG) و واکنش غربی‌ها"], C.accent1],
+    ];
+    q.forEach((c, i) => {
+      const [x, y, L, h, items, col] = c, w = 5.89, nm = `a0${i + 1}_zoom_q${i}`;
+      card(s, x, y, w, 2.45, nm, { line: col, lineTr: 45 });
+      s.addShape(S.OVAL, { x: x + w - 1.0, y: y + 0.2, w: 0.75, h: 0.75, fill: { color: col }, line: { color: C.background1, width: 2 }, shadow: { type: "outer", color: "420D4B", blur: 10, offset: 3, angle: 90, opacity: 0.25 }, objectName: nm + "h" });
+      T(s, L, { x: x + w - 1.0, y: y + 0.2, w: 0.75, h: 0.75, fontSize: 26, bold: true, color: C.background1, align: "center", valign: "middle", rtlMode: false, lang: "en-US", objectName: nm + "v" });
+      T(s, h, { x: x + 0.3, y: y + 0.32, w: w - 1.5, h: 0.5, fontSize: 20, bold: true, color: col, valign: "middle", objectName: nm + "t" });
+      items.forEach((t, j) => {
+        const yy = y + 1.08 + j * 0.44;
+        s.addShape(S.OVAL, { x: x + w - 0.52, y: yy + 0.12, w: 0.18, h: 0.18, fill: { color: col }, line: { color: col, width: 0.5, transparency: 100 }, objectName: nm + "m" + j });
+        T(s, t, { x: x + 0.3, y: yy, w: w - 0.95, h: 0.42, fontSize: 14, valign: "middle", objectName: nm + "b" + j });
+      });
+    });
+    notes(s);
+  }
   {
     const s = content("درس‌هایی برای بازاریابی بین‌الملل", "جمع‌بندی");
     const L = [
@@ -580,7 +666,7 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
     T(s, "سؤال برای بحث", { x: 0.8, y: 3.2, w: 3.45, h: 0.5, fontSize: 18, bold: true, color: C.accent1, align: "center", objectName: "a06_zoom_qt" });
     T(s, "آیا اروپا می‌تواند با تعرفه صنعت خودروی خود را نجات دهد، یا باید از رقیب چینی در هزینه و سرعت یاد بگیرد؟",
       { x: 0.85, y: 3.8, w: 3.35, h: 2.5, fontSize: 16, align: "center", lineSpacingMultiple: 1.2, objectName: "a06_zoom_qb" });
-    notes(s, 15);
+    notes(s);
   }
 
   // ================= 17. Q&A =================
@@ -594,9 +680,10 @@ const P = (s) => String(s).replace(/[0-9]/g, (d) => FA_DIG[d]);
       { text: "منابع", options: { bold: true, color: C.accent3, fontSize: 14, breakLine: true } },
       { text: "IEA — Global EV Outlook  ·  BloombergNEF — Battery Price Survey  ·  گزارش‌های رسمی فروش BYD و Tesla", options: { breakLine: true } },
       { text: "European Commission, DG Trade — تعرفه‌های ضدیارانه و راهنمای تعهد قیمت ۲۰۲۶  ·  CSIS (۲۰۲۴)  ·  UBS Evidence Lab (۲۰۲۳)", options: { breakLine: true } },
+      { text: "Johanson & Vahlne (۱۹۷۷) — مدل اوپسالا  ·  Dunning — پارادایم OLI", options: { breakLine: true } },
       { text: "CnEVPost  ·  Electrek  ·  Just Auto — داده‌های فروش و کارخانه‌ها (۲۰۲۵–۲۰۲۶)" },
     ], { x: 1.8, y: 4.88, w: 9.73, h: 1.65, fontSize: 12, color: C.accent5, align: "center", lineSpacingMultiple: 1.3, objectName: "a04_fade_srct" });
-    notes(s, 16);
+    notes(s);
   }
 
   await pres.writeFile({ fileName: "BYD_International_Strategy.pptx" });

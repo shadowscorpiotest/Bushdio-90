@@ -17,9 +17,9 @@ const rv = (fx, delay) => `rv fx-${fx}" style="--d:${delay}s`;
 const orb = (color, I, size, fx = "pop", delay = 0.2, extra = "") =>
   `<div class="orb ${color} ${rv(fx, delay)};--s:${size}px${extra}">${I ? `<i class="oi">${ico(I)}</i>` : ""}</div>`;
 
-const CHAPTER = ["", "", "", "۱|مزیت رقابتی", "۱|مزیت رقابتی", "۲|زنجیره باتری", "۲|زنجیره باتری", "۳|قیمت‌گذاری", "۳|قیمت‌گذاری", "۴|رقابت", "۴|رقابت", "۵|تعرفه‌ها", "۵|تعرفه‌ها", "۶|کشور مبدأ", "۶|کشور مبدأ", "", ""];
+const CHAPTER = ["", "", "", "", "۱|مزیت رقابتی", "۱|مزیت رقابتی", "۲|زنجیره باتری", "۲|زنجیره باتری", "۳|قیمت‌گذاری", "۳|قیمت‌گذاری", "۳|آمیخته بازاریابی", "۴|رقابت", "۴|رقابت", "۵|تعرفه‌ها", "۵|تعرفه‌ها", "۶|کشور مبدأ", "۶|کشور مبدأ", "", "", ""];
 // entrance transition per slide (section openers get the dramatic ones)
-const TRANS = ["zoom", "slide", "slide", "flip", "slide", "cube", "slide", "zoom", "slide", "flip", "slide", "cube", "slide", "flip", "slide", "zoom", "zoom"];
+const TRANS = ["zoom", "slide", "slide", "slide", "flip", "slide", "cube", "slide", "zoom", "slide", "slide", "flip", "slide", "cube", "slide", "flip", "slide", "zoom", "slide", "zoom"];
 // aurora blob positions per slide: [x1,y1,x2,y2,x3,y3] in px; morphs between slides
 const AUR = [
   [380, 520, 760, 160, 1720, 960], [1700, 900, 200, 980, 1500, 120], [240, 900, 1650, 960, 900, 80], [1780, 120, 120, 960, 1000, 1040],
@@ -28,6 +28,10 @@ const AUR = [
   [160, 200, 1780, 1000, 900, 1060], [1800, 960, 140, 160, 1000, 40], [180, 1000, 1760, 200, 900, 1060], [1700, 1000, 200, 120, 1000, 1060],
   [960, 420, 420, 860, 1500, 280],
 ];
+// three slides added later: positions inserted at their slide indexes
+AUR.splice(3, 0, [1600, 1000, 300, 200, 1100, 1060]);
+AUR.splice(10, 0, [300, 960, 1700, 200, 900, 40]);
+AUR.splice(17, 0, [1720, 200, 200, 900, 1000, 1060]);
 
 const S = [];
 const add = (html) => S.push(html);
@@ -89,6 +93,26 @@ add(`
       <div class="tl-year ${i === 5 ? "c-magenta" : ""} ${rv("float", 0.9 + i * 0.13)}">${t[0]}</div>
       <div class="tl-dot ${i === 5 ? "hot" : ""} ${rv("pop", 0.95 + i * 0.13)}"></div>
       <div class="tl-desc ${rv("float", 1.0 + i * 0.13)}">${t[1]}</div></div>`).join("")}
+  </div>`);
+}
+
+
+/* ================= 4. ENTRY MODES (new) ================= */
+{
+  const st = [["صادرات اولیه", "اتوبوس برقی و باتری؛ نخستین حضور در بازارهای غربی", fa.FaBoxOpen, "slate"],
+    ["شریک توزیع محلی", "واردکنندگان محلی: نروژ ۲۰۲۱، استرالیا و تایلند ۲۰۲۲", fa.FaHandshake, "peri"],
+    ["شبکه فروش و برند", "شعبه‌های ملی BYD و گسترش سریع نمایندگی‌ها", fa.FaStore, "plum"],
+    ["تولید محلی (FDI)", "سرمایه‌گذاری مستقیم: تایلند، ازبکستان، برزیل، مجارستان", fa.FaIndustry, "magenta"]];
+  add(`${title("مسیر جهانی‌شدن BYD: شیوه‌های ورود")}
+  <div class="steps">${st.map((x, i) => `
+    <div class="card step ${x[3]} ${rv("rise", 0.2 + i * 0.16)};--h:${210 + i * 45}px">${orb(x[3], x[2], 78, "pop", 0.35 + i * 0.16)}
+      <div><h4 class="c-${x[3]}">${x[0]}</h4><p>${x[1]}</p></div></div>`).join("")}</div>
+  <div class="commit ${rv("wipe", 0.9)}"><span>افزایش تعهد منابع، کنترل و ریسک</span></div>
+  <div class="grid2 theory">
+    <div class="card row ${rv("rise", 1.1)}">${orb("peri", fa.FaStairs, 96, "spin", 1.25)}<div><h4 class="c-peri">مدل اوپسالا (Johanson &amp; Vahlne)</h4>
+      <p>ورود تدریجی: از تعهد کم به زیاد و از بازارهای آشنا به دورتر، همراه با یادگیری از بازار</p><p><b>BYD:</b> اتوبوس و باتری ← واردکننده محلی ← شعبه ← کارخانه</p></div></div>
+    <div class="card row ${rv("rise", 1.3)}">${orb("magenta", fa.FaCubes, 96, "spin", 1.45)}<div><h4 class="c-magenta">پارادایم OLI دانینگ</h4>
+      <p><b>مالکیت:</b> فناوری باتری و مزیت هزینه</p><p><b>مکان:</b> مجارستان برای دسترسی بدون تعرفه به اروپا</p><p><b>درونی‌سازی:</b> کارخانه و کشتی خودی به‌جای واگذاری لیسانس</p></div></div>
   </div>`);
 }
 
@@ -187,6 +211,22 @@ add(`${title("یک خودرو، دو قیمت")}
   <div class="banner risk ${rv("wipe", 1.1)}"><i class="bi">${ico(fa.FaTriangleExclamation)}</i><p><b>ریسک:</b> کاهش‌های ناگهانی قیمت در تایلند (۲۰۲۴) خشم خریداران قبلی را برانگیخت؛ جنگ قیمت سهم بازار می‌خرد اما به ارزش برند و اعتماد آسیب می‌زند.</p></div>`);
 }
 
+
+/* ================= 11. MARKETING MIX (new) ================= */
+{
+  const m = [["محصول", "پلتفرم e‑Platform 3.0 و باتری Blade در همه بازارها", "فرمان راست، تأکید بر هیبرید پلاگین و نام‌گذاری محلی مدل‌ها", fa.FaCarSide, "magenta"],
+    ["قیمت", "ارزش بالا در ازای قیمت و تجهیزات کامل استاندارد", "نفوذی در بازارهای نوظهور، رقابت‌محور در اروپا", fa.FaTags, "peri"],
+    ["توزیع", "تکیه بر شرکای محلی و شبکه نمایندگی، نه فروش آنلاین مستقیم", "فروش ناوگانی: همکاری با Sixt در اروپا، اتوبوس و تاکسی برقی", fa.FaRoute, "plum"],
+    ["ترفیع", "اسپانسری ورزشی جهانی (یورو ۲۰۲۴)", "اروپا: «فناوری و کیفیت»؛ بازارهای نوظهور: «ارزش و دسترسی»", fa.FaBullhorn, "blue"]];
+  add(`${title("آمیخته بازاریابی: جهانی یا محلی؟")}
+  <div class="grid4">${m.map((x, i) => `
+    <div class="card mixc ${rv("rise", 0.2 + i * 0.13)}">${orb(x[4], x[3], 104, "pop", 0.4 + i * 0.13)}
+      <h3 class="${rv("float", 0.5 + i * 0.13)}">${x[0]}</h3>
+      <div class="lab c-peri ${rv("float", 0.62 + i * 0.13)}">هسته جهانی</div><p class="${rv("float", 0.66 + i * 0.13)}">${x[1]}</p>
+      <div class="lab c-magenta ${rv("float", 0.8 + i * 0.13)}">لبه محلی</div><p class="${rv("float", 0.84 + i * 0.13)}">${x[2]}</p></div>`).join("")}</div>
+  <div class="banner gold ${rv("wipe", 1.3)}"><p><b>رویکرد «گلوکال»:</b> فناوری و پلتفرم استاندارد برای صرفه‌جویی مقیاس؛ محصول، کانال و پیام محلی برای پذیرش بازار.</p></div>`);
+}
+
 /* ================= 10. BYD vs TESLA ================= */
 {
   const f = (v) => P(v.toFixed(2));
@@ -271,6 +311,20 @@ add(`${title("دیوار تعرفه‌ها")}
     <div class="card row ${rv("rise", 0.2 + i * 0.12)}">${orb(x[3], x[2], 108, "spin", 0.35 + i * 0.12)}<div><h3>${x[0]}</h3><p>${x[1]}</p></div></div>`).join("")}</div>`);
 }
 
+
+/* ================= 18. SWOT (new) ================= */
+{
+  const q = [["S", "نقاط قوت", ["یکپارچگی عمودی و مزیت هزینه حدود ۲۵٪", "فناوری باتری Blade و شیمی LFP", "سبد گسترده برقی و هیبرید پلاگین"], "peri"],
+    ["W", "نقاط ضعف", ["شناخت برند و خدمات پس از فروش ضعیف خارج از چین", "ارزش فروش مجدد نامطمئن", "وابستگی به بازار داخلی درگیر جنگ قیمت"], "pink"],
+    ["O", "فرصت‌ها", ["بازارهای نوظهور: آسه‌آن، آمریکای لاتین، خاورمیانه", "تقاضای جهانی برای خودروی برقی ارزان", "تولید محلی و برچسب «ساخت اروپا»"], "blue"],
+    ["T", "تهدیدها", ["تعرفه‌ها و موج حمایت‌گرایی", "ریسک ژئوپلیتیک و نگرانی امنیت داده", "رقبای چینی (Geely، Chery، MG) و واکنش غربی‌ها"], "magenta"]];
+  add(`${title("تحلیل SWOT: BYD در مسیر جهانی‌شدن")}
+  <div class="grid2 swot">${q.map((x, i) => `
+    <div class="card sw ${x[3]} ${rv(i % 2 ? "flyl" : "flyr", 0.2 + i * 0.18)}">
+      <div class="sw-head"><span class="letter ${rv("spin", 0.4 + i * 0.18)}">${x[0]}</span><h3 class="c-${x[3]}">${x[1]}</h3></div>
+      <ul>${x[2].map((t, j) => `<li class="${rv("float", 0.55 + i * 0.18 + j * 0.1)}">${t}</li>`).join("")}</ul></div>`).join("")}</div>`);
+}
+
 /* ================= 16. LESSONS ================= */
 {
   const L = ["مزیت هزینه پایدار از زنجیره تأمین و یکپارچگی عمودی می‌آید، نه فقط از نیروی کار ارزان", "قیمت‌گذاری بازار به بازار: نفوذی در بازارهای نوظهور، رقابت‌محور در اروپا",
@@ -294,6 +348,7 @@ add(`
   <div class="sources ${rv("rise", 1.0)}"><b>منابع</b>
     <span>IEA — Global EV Outlook · BloombergNEF — Battery Price Survey · گزارش‌های رسمی فروش BYD و Tesla</span>
     <span>European Commission, DG Trade — تعرفه‌های ضدیارانه و راهنمای تعهد قیمت ۲۰۲۶ · CSIS ۲۰۲۴ · UBS Evidence Lab ۲۰۲۳</span>
+    <span>Johanson &amp; Vahlne (۱۹۷۷) — مدل اوپسالا · Dunning — پارادایم OLI</span>
     <span>CnEVPost · Electrek · Just Auto — داده‌های فروش و کارخانه‌ها ۲۰۲۵–۲۰۲۶</span></div>
 </div>`);
 
@@ -308,7 +363,7 @@ const slides = S.map((h, i) => {
 SPEAKER NOTES (${NOTES[i].time}):
 ${NOTES[i].text.map(esc).join("\n\n").replace(/--/g, "—")}
 -->
-<section class="slide${i === 0 ? " active" : ""}${i === 0 || i === 16 ? " hero" : ""}" data-trans="${TRANS[i]}" data-aurora="${AUR[i].join(",")}" data-chapter="${ch ? ch.join("|") : ""}" aria-label="اسلاید ${i + 1}">
+<section class="slide${i === 0 ? " active" : ""}${i === 0 || i === S.length - 1 ? " hero" : ""}" data-trans="${TRANS[i]}" data-aurora="${AUR[i].join(",")}" data-chapter="${ch ? ch.join("|") : ""}" aria-label="اسلاید ${i + 1}">
 ${h}
 </section>`;
 }).join("\n");
