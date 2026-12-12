@@ -218,7 +218,7 @@ const NAV_GROUPS = [
 /* ================= state ================= */
 const STORE_KEY = "lifehub-v1";
 const CORRUPT_KEY = STORE_KEY + ".corrupt";   // where unreadable data is parked, never overwritten
-const SCHEMA = 27;                             // bump when you append a step to MIGRATIONS
+const SCHEMA = 28;                             // bump when you append a step to MIGRATIONS
 /* People are joined by NAME across Social, Reading, Movies and Memories. Names are what you actually
    type in each of those places, so a normalised name is the key — no id rewrite, nothing to break. */
 const normName = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -242,8 +242,9 @@ function defaultState() {
     badges: {},                // {badgeId: dateEarned}
     visited: {},               // {viewId: true}
     /* NB `start` is a starting NUMBER (88 kg); `startedOn` is a date. Different questions. */
-    goals: [],                 // {id,title,emoji,type,unit,direction,start,target,startedOn,deadline,
-                               //  note,priority,status,tags,progress,habitIds,milestones}
+    goals: [],                 // {id,title,emoji,type,measure,unit,direction,start,target,startedOn,
+                               //  deadline,note,priority,status,tags,progress,milestones}
+    /* `measure` names what moves the bar: {how,kind,cat,cur,classId,mode}. See MEASURES. */
     /* Habit groups. A group with a `start` and a `days` count is a CHALLENGE — the two are the same
        idea with and without a clock on it, so there is one list rather than two concepts. */
     groups: [],                // {id,name,emoji,color,start,days,order}
@@ -317,7 +318,6 @@ function seedState(s) {
     id: goalId, title: "Lose 8 kg body fat", emoji: "🎯", type: "outcome", unit: "kg", direction: "down",
     start: 78, target: 70, deadline: addDays(t, 120), note: "Slow and steady — habits over crash diets.",
     progress: [{ date: addDays(t, -21), value: 78 }, { date: addDays(t, -7), value: 76.6 }],
-    habitIds: [s.habits[1].id, s.habits[2].id, s.habits[4].id],
     milestones: [
       { id: uid(), text: "Down to 76 kg", target: 76, done: false },
       { id: uid(), text: "Down to 74 kg", target: 74, done: false },
@@ -1012,6 +1012,32 @@ const MIGRATIONS = [
       c.paidOn = c.paidOn || "";
       if (c.receipt === undefined) c.receipt = null;
       c.renewals = Math.max(+c.renewals || 0, c.terms.length);
+    });
+  },
+
+  /* 27 → 28 · a goal's progress is read from the data you already log.
+
+     Until now `goalProgress()` looked at two things only: ticked milestones, and numbers typed into
+     the `goal-log` box. So a goal with four habits linked to it sat at 0% forever while you kept
+     every one of them — the sheet even listed their streaks under "Daily actions — habits building
+     this goal", directly above a bar that ignored them. And a brand new goal defaults to the
+     milestone kind with no milestones, which is a bar that mathematically cannot move.
+
+     Each goal gains `measure`, which names what moves it. The migration reads it from the old
+     two-value `g.type`, so EVERY EXISTING GOAL KEEPS THE EXACT PROGRESS IT HAS TODAY — this step
+     adds a capability, it does not re-interpret anyone's history. `g.type` is deliberately left in
+     place as that fallback. */
+  (s) => {
+    (s.goals || []).forEach(g => {
+      /* goalProgress() indexes .length on both of these without guarding */
+      g.milestones = Array.isArray(g.milestones) ? g.milestones : [];
+      g.progress   = Array.isArray(g.progress) ? g.progress : [];
+      if (!g.measure || typeof g.measure !== "object") g.measure = {
+        how: g.type === "outcome" ? "number" : "milestones",
+        kind: "", cat: "", cur: "", classId: "", mode: "reach",
+      };
+      /* written `[]` at creation and in seed data, never once read: the links live on habit.goalIds */
+      delete g.habitIds;
     });
   },
 ];
@@ -2471,6 +2497,21 @@ function checkMissions() {
     }
   });
   if (claimed) save();   // a real state change — worth persisting and syncing
+  settleGoals();
+}
+/* A goal fed by a habit, tracker, category or class package moves without anyone opening a form,
+   so its numeric milestones have to be checked where the day is settled rather than on submit.
+   syncGoalMilestones() only ever flips `done` false → true, so this is idempotent: the first pass
+   after you cross a milestone awards it, and every later pass is silent. */
+function settleGoals() {
+  let hit = false;
+  (state.goals || []).forEach(g => {
+    if (!isNumeric(g) || !(g.milestones || []).some(m => !m.done && m.target != null && m.target !== "")) return;
+    const before = g.milestones.filter(m => m.done).length;
+    syncGoalMilestones(g);
+    if (g.milestones.filter(m => m.done).length !== before) hit = true;
+  });
+  if (hit) save();
 }
 
 /* ----- badges ----- */
@@ -2993,7 +3034,21 @@ function paceOf(startedOn, deadline, made, doneTxt) {
       : "Keeping pace with the clock",
     cls: doneTxt ? "ok" : gap <= -20 ? "err" : gap <= -10 ? "warn" : "ok" };
 }
-const goalPace = (g) => paceOf(g.startedOn, g.deadline, goalProgress(g).pct, goalReached(g) ? "Reached" : "");
+function goalPace(g) {
+  const p = paceOf(g.startedOn, g.deadline, goalProgress(g).pct, goalReached(g) ? "Reached" : "");
+  if (!p || !isCap(g)) return p;
+  /* On a spending cap the comparison inverts. Being "ahead of the clock" means 71% of the budget
+     is gone in 26% of the month — which is the warning, not the praise. */
+  const ahead = p.made - p.elapsed;
+  return Object.assign({}, p, {
+    txt: ahead >= 20 ? "Spending faster than the month"
+       : ahead >= 10 ? "A little ahead of the budget"
+       : ahead <= -10 ? "Comfortably inside the budget"
+       : "Spending in step with the clock",
+    cls: ahead >= 20 ? "err" : ahead >= 10 ? "warn" : "ok",
+    noun: "cap",
+  });
+}
 /* minutes of focus that named this goal, over the whole log */
 function goalFocusMins(id) {
   let n = 0;
@@ -4153,7 +4208,7 @@ function goalsCard() {
         ${barHtml(gp.pct, pr.hue)}
         <span class="gf-meta">
           <b class="gf-pct">${gp.pct}%</b>
-          <span>${g.type === "outcome" ? `${gp.cur}${g.unit ? " " + esc(g.unit) : ""} → ${g.target}${g.unit ? " " + esc(g.unit) : ""}` : `${gp.done}/${gp.tot} milestones`}</span>
+          <span>${esc(goalSubLine(g, gp))}</span>
           ${g.deadline ? `<span class="gf-dl">${esc(niceDate(g.deadline, { month: "short", day: "numeric" }))}${dl != null ? ` · ${dl < 0 ? `${-dl}d over` : `${dl}d left`}` : ""}</span>` : ""}
           ${fm ? `<span class="gf-focus">${I.clock}${estLabel(fm)} today</span>` : ""}
           <span class="gf-status ${st.cls}">${esc(st.txt)}</span>
@@ -4345,14 +4400,12 @@ function goalCardBig(g) {
     ${barHtml(gp.pct, pr.hue)}
     <div class="gb-nums">
       <b>${gp.pct}%</b>
-      <span>${g.type === "outcome"
-        ? `${gp.cur}${g.unit ? " " + esc(g.unit) : ""} \u2192 ${g.target}${g.unit ? " " + esc(g.unit) : ""}`
-        : `${gp.done} of ${gp.tot} milestones`}</span>
+      <span>${esc(goalSubLine(g, gp))}</span>
       <span class="gb-status ${st.cls}">${esc(st.txt)}</span>
     </div>
     ${pace ? `<div class="gb-pace ${pace.cls}">
       <span class="gb-pace-bar"><i style="width:${pace.elapsed}%"></i></span>
-      <span>${pace.elapsed}% of the time \u00b7 ${pace.made}% of the goal \u2014 ${esc(pace.txt)}</span>
+      <span>${pace.elapsed}% of the time \u00b7 ${pace.made}% of the ${pace.noun || "goal"} \u2014 ${esc(pace.txt)}</span>
     </div>` : ""}
     <div class="gb-foot">
       ${g.deadline ? `<span>${I.clock}${esc(niceDate(g.deadline, { month: "short", day: "numeric" }))}${dl != null ? ` \u00b7 ${dl < 0 ? `${-dl}d over` : `${dl}d left`}` : ""}</span>` : `<span class="soft">no deadline</span>`}
@@ -4405,45 +4458,212 @@ function vGoals() {
     </details>`) : ""}
 
     ${card("span2", cardHead("How goals work here") + `
-      <p class="soft small">A goal is measured either by a <b>number to reach</b> or by a <b>checklist of milestones</b>. Habits are the daily actions that build it, tasks are the one-off pieces, and a <b>focus session</b> started on a linked task logs its minutes here automatically.</p>
+      <p class="soft small">Every goal says <b>how it will move</b>, and most of them move on their own: the days you keep its habits, a running total from one of your trackers, what you spend in a category, the classes you attend. The two you drive by hand are a <b>number you log</b> and a <b>checklist of milestones</b>.</p>
+      <p class="soft small">Habits are the daily actions that build a goal, tasks are the one-off pieces, and a <b>focus session</b> started on a linked task logs its minutes here automatically.</p>
       <p class="soft note">${I.spark} Give a goal a <b>start date</b> and a <b>deadline</b> and this page can compare the two things it actually knows: how much of the time has gone, and how much of the goal is done. It will not tell you you're "on track" \u2014 it has no idea what your plan was.</p>`)}
   </div>`;
 }
 
-/* ---------- habits ---------- */
+/* ---------- what moves a goal ----------
+   A goal used to come in two kinds: a number you typed into a box, or a checklist you ticked. Both
+   of them made you tell the app something it already knew. You could link four habits to a goal,
+   keep every one of them for a month, and watch the bar sit at 0% — the sheet listed those habits'
+   streaks directly above a bar that did not read them.
+
+   `measure.how` names the thing that moves the bar, and `goalCurrent()` is the ONE place that reads
+   it. Everything downstream — the percentage, "Reached", the milestone auto-complete, the pace
+   line, the dashboard row, the goals list — already went through `goalCurrent()`, so feeding that
+   one function is what makes all of them true at once. */
+const MEASURES = [
+  { id: "milestones", label: "Milestones I tick off" },
+  { id: "number",     label: "A number I log myself" },
+  { id: "habits",     label: "Days I keep its habits" },
+  { id: "tracker",    label: "A total from a tracker" },
+  { id: "money",      label: "What I spend on something" },
+  { id: "classes",    label: "Classes I attend" },
+];
+const measureOf = (g) => (g && g.measure) || {};
+/* `g.type` is the fallback for a save that predates `measure` — see migration 27 → 28 */
+function measureHow(g) {
+  const h = measureOf(g).how;
+  if (MEASURES.some(m => m.id === h)) return h;
+  return g && g.type === "outcome" ? "number" : "milestones";
+}
+const measureLabel = (g) => (MEASURES.find(m => m.id === measureHow(g)) || MEASURES[0]).label;
+/* every kind but the checklist is a number measured against a target */
+const isNumeric = (g) => measureHow(g) !== "milestones";
+/* these are counts that only ever rise, so "lower is better" would draw the bar backwards */
+const RISING = ["habits", "tracker", "money", "classes"];
+const goalDir = (g) => RISING.includes(measureHow(g)) ? "up" : (g.direction === "up" ? "up" : "down");
+/* A spending cap is a ceiling to stay under, not a score to beat. Passing it is the bad outcome, so
+   it must never be reported as "Reached" — see goalStatus() and capLine(). */
+const isCap = (g) => measureHow(g) === "money" && measureOf(g).mode === "cap";
+
+/* A fed goal counts over a window. The window needs a first day, and `startedOn` is the only
+   honest source for one — with it blank there is nothing to count from, so this returns null and
+   the sheet asks for a start date rather than quietly counting from the beginning of time. The cap
+   keeps the day-walk bounded no matter how old the goal is. */
+const GOAL_WINDOW_MAX = 730;
+function goalWindow(g) {
+  const to = todayIso(), from = (g && g.startedOn) || "";
+  if (!from) return null;
+  const floor = addDays(to, -GOAL_WINDOW_MAX);
+  return { from: from < floor ? floor : from, to };
+}
+/* Days you kept this goal's habits. "Kept" means every linked habit that was actually DUE that day
+   was met; a day when none was scheduled is neither kept nor missed, so it is not counted either
+   way. The links live on habit.goalIds and nowhere else — one source of truth. */
+function habitDaysKept(g) {
+  const w = goalWindow(g); if (!w) return 0;
+  const linked = (state.habits || []).filter(h => (h.goalIds || []).includes(g.id));
+  if (!linked.length) return 0;
+  let n = 0;
+  for (let d = w.from; d <= w.to; d = addDays(d, 1)) {
+    const due = linked.filter(h => isScheduled(h, d) && !isSkipped(h, d));
+    if (due.length && due.every(h => habitMet(h, d))) n++;
+  }
+  return n;
+}
+/* A running total out of one tracker. `sourceAmount` has no workout case because a session is not a
+   quantity — summing it would return zero forever — so workout counts sessions instead. */
+function trackerTotal(kind, w) {
+  if (!w || !kind) return 0;
+  let n = 0;
+  for (let d = w.from; d <= w.to; d = addDays(d, 1)) {
+    n += kind === "workout" ? (workoutDone(d) ? 1 : 0) : sourceAmount(kind, d);
+  }
+  return Math.round(n * 100) / 100;
+}
+/* One category, in ONE currency. Dollars and toman are never added into a single number — the goal
+   stores which currency it is about, exactly as sumByCur() keeps them apart everywhere else. */
+function catSpend(cat, cur, w) {
+  if (!w || !cat) return 0;
+  const want = CURRENCIES[cur] ? cur : defaultCur();
+  return (state.finance.entries || []).reduce((a, e) => {
+    if (e.type === "income") return a;
+    const d = e.date || "";
+    if (d < w.from || d > w.to) return a;
+    if ((EXPENSE_CATS.includes(e.category) ? e.category : "Other") !== cat) return a;
+    if ((CURRENCIES[e.cur] ? e.cur : defaultCur()) !== want) return a;
+    return a + (+e.amount || 0);
+  }, 0);
+}
+/* Sessions attended from a package, across the terms it has already been through as well as the
+   current one. Terms that ran before LifeHub kept their dates (classLostTerms) are NOT counted:
+   there are no dates to count, and inventing them is precisely what migration 26 → 27 refused. */
+function classSessions(classId, w) {
+  const c = classById(classId);
+  if (!c || !w) return 0;
+  const all = (c.log || []).concat(...(c.terms || []).map(t => t.dates || []));
+  return all.filter(d => d >= w.from && d <= w.to).length;
+}
+
 function goalCurrent(g) {
+  const m = measureOf(g);
+  switch (measureHow(g)) {
+    case "habits":  return habitDaysKept(g);
+    case "tracker": return trackerTotal(m.kind, goalWindow(g));
+    case "money":   return catSpend(m.cat, m.cur, goalWindow(g));
+    case "classes": return classSessions(m.classId, goalWindow(g));
+  }
   if (!g.progress || !g.progress.length) return g.start;
   return g.progress[g.progress.length - 1].value;
 }
-/* an outcome goal is reached when its latest logged value passes the target in its direction;
-   a checklist goal is reached when every milestone is ticked */
+/* A numeric goal is reached when its value passes the target in its direction; a checklist goal
+   when every milestone is ticked. A cap is never "reached" — going over a budget is not an
+   achievement, so it reports nothing here and capLine() words it instead. */
 function goalReached(g) {
-  if (g.type === "outcome") {
+  if (isCap(g)) return false;
+  if (isNumeric(g)) {
     const cur = goalCurrent(g);
-    return g.direction === "down" ? cur <= g.target : cur >= g.target;
+    return goalDir(g) === "down" ? cur <= g.target : cur >= g.target;
   }
   return !!(g.milestones || []).length && g.milestones.every(m => m.done);
 }
 function goalProgress(g) {
-  const tot = g.milestones.length, done = g.milestones.filter(m => m.done).length;
-  if (g.type === "outcome") {
-    const cur = goalCurrent(g), span = (g.start - g.target) || 1;
-    let pct = Math.round(100 * (g.start - cur) / span);
-    pct = clamp(pct, 0, 100);
+  const ms = g.milestones || [];
+  const tot = ms.length, done = ms.filter(m => m.done).length;
+  if (isNumeric(g)) {
+    const cur = goalCurrent(g);
+    /* a rising count starts at 0 and climbs to the target; a logged number moves start → target */
+    const from = RISING.includes(measureHow(g)) ? 0 : (+g.start || 0);
+    const span = (from - g.target) || 1;
+    const pct = clamp(Math.round(100 * (from - cur) / span), 0, 100);
     return { done, tot, pct, cur };
   }
-  return { done, tot, pct: tot ? Math.round(100 * done / tot) : 0, cur: null };
+  /* A checklist with nothing on it is a bar that cannot move. Say so instead of showing 0%. */
+  return { done, tot, pct: tot ? Math.round(100 * done / tot) : 0, cur: null, empty: !tot };
 }
-/* auto-complete numeric milestones when the logged value crosses their target */
+/* What the bar is actually counting, in one line, so the goal sheet never leaves you guessing */
+function measureSentence(g) {
+  const m = measureOf(g), how = measureHow(g);
+  const since = g.startedOn ? ` since ${niceDate(g.startedOn, { month: "short", day: "numeric" })}` : "";
+  const unit = (n) => `${n}${g.unit ? " " + g.unit : ""}`;
+  if (how === "habits") {
+    const n = (state.habits || []).filter(h => (h.goalIds || []).includes(g.id)).length;
+    if (!n) return { txt: "No habits are linked yet — link one and this bar starts counting the days you keep it.", warn: true };
+    if (!goalWindow(g)) return { txt: "Add a start date and this will count the days you keep these habits.", warn: true };
+    const which = n === 1 ? "the linked habit" : n === 2 ? "both linked habits" : `all ${n} linked habits`;
+    return { txt: `Moves on every day you keep ${which} — ${goalCurrent(g)} of ${g.target} days${since}.` };
+  }
+  if (how === "tracker") {
+    const src = HABIT_SOURCES.find(x => x.id === m.kind);
+    if (!src) return { txt: "Pick a tracker and this bar follows its total.", warn: true };
+    if (!goalWindow(g)) return { txt: `Add a start date and this will total your ${src.area} log.`, warn: true };
+    return { txt: `Moves when you log in ${areaOf(src.area).name} — ${unit(goalCurrent(g))} of ${unit(g.target)}${since}.` };
+  }
+  if (how === "money") {
+    if (!m.cat) return { txt: "Pick a category and this bar follows what you spend in it.", warn: true };
+    if (!goalWindow(g)) return { txt: `Add a start date and this will total your ${m.cat} spending.`, warn: true };
+    const cur = CURRENCIES[m.cur] ? m.cur : defaultCur();
+    return { txt: `${isCap(g) ? "Counts up as" : "Moves when"} you log ${m.cat} spending — ${money(goalCurrent(g), cur)} of ${money(g.target, cur)}${since}.` };
+  }
+  if (how === "classes") {
+    const c = classById(m.classId);
+    if (!c) return { txt: "Pick a class package and this bar follows the sessions you attend.", warn: true };
+    if (!goalWindow(g)) return { txt: `Add a start date and this will count your ${c.name} sessions.`, warn: true };
+    return { txt: `Moves when you tick a ${c.name} session — ${goalCurrent(g)} of ${g.target}${since}.` };
+  }
+  if (how === "number") return { txt: `Moves when you log a new ${g.unit || "value"} below.` };
+  return { txt: "Moves as you tick the milestones below." };
+}
+/* A cap in plain words. Over budget is stated as over budget, never dressed up as progress. */
+function capLine(g) {
+  const cur = CURRENCIES[measureOf(g).cur] ? measureOf(g).cur : defaultCur();
+  const spent = goalCurrent(g), left = (+g.target || 0) - spent;
+  return left >= 0
+    ? { txt: `${money(spent, cur)} of ${money(g.target, cur)} spent — ${money(left, cur)} left`, cls: left <= (+g.target || 0) * 0.15 ? "warn" : "ok" }
+    : { txt: `${money(spent, cur)} of ${money(g.target, cur)} spent — over by ${money(-left, cur)}`, cls: "err" };
+}
+/* The one line under a goal's bar. The dashboard row, the goals list and the board card all read
+   this one function, so what a goal says about itself cannot differ between three screens. Returns
+   plain text — the call sites escape it. */
+function goalSubLine(g, gp) {
+  if (isCap(g)) return capLine(g).txt;
+  if (!isNumeric(g)) return gp.empty ? "No milestones yet" : `${gp.done}/${gp.tot} milestones`;
+  const how = measureHow(g);
+  if (how === "habits")  return `${gp.cur} of ${g.target} days kept`;
+  if (how === "classes") return `${gp.cur} of ${g.target} sessions`;
+  /* a running total climbs TOWARD its target — "65 → 10" would read as though it were falling */
+  if (how === "tracker") return `${gp.cur} of ${g.target}${g.unit ? " " + g.unit : ""}`;
+  if (how === "money") {
+    const cur = CURRENCIES[measureOf(g).cur] ? measureOf(g).cur : defaultCur();
+    return `${money(gp.cur, cur)} of ${money(g.target, cur)}`;
+  }
+  const u = g.unit ? " " + g.unit : "";
+  return `${gp.cur}${u} → ${g.target}${u}`;
+}
+/* auto-complete numeric milestones when the value crosses their target */
 function syncGoalMilestones(g) {
-  if (g.type !== "outcome") return;
-  const cur = goalCurrent(g);
-  g.milestones.forEach(m => {
+  if (!isNumeric(g)) return;
+  const cur = goalCurrent(g), down = goalDir(g) === "down";
+  (g.milestones || []).forEach(m => {
     if (m.target == null || m.target === "") return;
-    const reached = g.direction === "down" ? cur <= m.target : cur >= m.target;
+    const reached = down ? cur <= m.target : cur >= m.target;
     if (reached && !m.done) { m.done = true; addXp(15, "Milestone"); }
   });
 }
+/* ---------- habits ---------- */
 function habitRow(h, d, i, total) {
   const e = habitEntry(h, d) || {}, met = habitMet(h, d), streak = habitStreak(h);
   let control, sub;
@@ -4604,7 +4824,7 @@ function vHabits() {
       <ul class="goal-list">
         ${activeGoals().slice(0, 4).map(g => {
           const gp = goalProgress(g);
-          const sub = g.type === "outcome" ? `${goalCurrent(g)} → ${g.target} ${esc(g.unit || "")}` : `${gp.done}/${gp.tot} milestones`;
+          const sub = esc(goalSubLine(g, gp));
           return `<li data-action="goal-open" data-id="${g.id}">
             <span class="row-emoji">${esc(g.emoji || "🎯")}</span>
             <span class="row-txt open"><b>${esc(g.title)}</b><small>${sub}</small>${barHtml(gp.pct, "#6a5ae0")}</span>
@@ -4754,26 +4974,33 @@ function openGoalDetail(id) {
   if (!g) { closeModal(); return; }
   const gp = goalProgress(g);
   const linked = state.habits.filter(h => (h.goalIds || []).includes(g.id));
-  const isNum = g.type === "outcome";
+  const isNum = isNumeric(g), how = measureHow(g);
+  /* "number" is the only kind you still log by hand; every other numeric kind is read from the
+     area that already has the answer, so offering a Log button there would invite a second,
+     disagreeing record of the same thing. */
+  const selfLogged = how === "number";
   const cur = goalCurrent(g);
+  const sentence = measureSentence(g);
+  const cap = isCap(g) ? capLine(g) : null;
   const chartData = (g.progress || []).map(p => ({ label: +p.date.slice(-2), value: p.value, tip: `${niceDate(p.date)} · ${p.value} ${g.unit || ""}` }));
   openModal(`
     <header class="modal-head"><h3>${esc(g.emoji || "🎯")} ${esc(g.title)}</h3><button type="button" class="icon-btn" data-action="modal-close" aria-label="Close">${I.x}</button></header>
     <div class="modal-body">
       ${isNum ? `
-        <div class="goal-num"><div class="goal-num-big">${cur}<span>${esc(g.unit || "")}</span></div><div class="goal-num-meta"><small class="soft">start ${g.start} → target ${g.target} ${esc(g.unit || "")}</small>${g.deadline ? `<small class="soft">${I.calendar} ${daysUntil(g.deadline)}</small>` : ""}</div></div>
-        <div class="progress-line"><span>${gp.pct}% there</span>${barHtml(gp.pct, "#6a5ae0")}<b>${gp.pct}%</b></div>
-        ${chartData.length ? `<div class="fld"><span>Progress log</span><div data-chart-type="bar" data-chart='${esc(JSON.stringify(chartData))}' data-color="#6a5ae0" data-h="120" data-goal="${g.target}" data-label="progress"></div></div>` : ""}
-        <button class="btn primary slim" data-action="goal-log" data-id="${g.id}">${I.plus}Log ${esc(g.unit || "value")}</button>
-      ` : `<div class="progress-line"><span>${gp.done}/${gp.tot} milestones</span>${barHtml(gp.pct, "#6a5ae0")}<b>${gp.pct}%</b></div>`}
+        <div class="goal-num"><div class="goal-num-big">${cap ? "" : `${cur}<span>${esc(g.unit || "")}</span>`}${cap ? `<span class="goal-cap ${cap.cls}">${esc(cap.txt)}</span>` : ""}</div><div class="goal-num-meta">${cap ? "" : `<small class="soft">${esc(goalSubLine(g, gp))}</small>`}${g.deadline ? `<small class="soft">${I.calendar} ${daysUntil(g.deadline)}</small>` : ""}</div></div>
+        <div class="progress-line"><span>${gp.pct}% ${cap ? "of the cap" : "there"}</span>${barHtml(gp.pct, cap ? (cap.cls === "err" ? "#e5484d" : cap.cls === "warn" ? "#f5a524" : "#2f9e6f") : "#6a5ae0")}<b>${gp.pct}%</b></div>
+        ${chartData.length && selfLogged ? `<div class="fld"><span>Progress log</span><div data-chart-type="bar" data-chart='${esc(JSON.stringify(chartData))}' data-color="#6a5ae0" data-h="120" data-goal="${g.target}" data-label="progress"></div></div>` : ""}
+        ${selfLogged ? `<button class="btn primary slim" data-action="goal-log" data-id="${g.id}">${I.plus}Log ${esc(g.unit || "value")}</button>` : ""}
+      ` : `<div class="progress-line"><span>${gp.empty ? "No milestones yet" : `${gp.done}/${gp.tot} milestones`}</span>${barHtml(gp.pct, "#6a5ae0")}<b>${gp.pct}%</b></div>`}
+      <p class="goal-how ${sentence.warn ? "warn" : ""}">${sentence.warn ? I.spark : I.target}<span>${esc(sentence.txt)}</span></p>
       ${g.note ? `<p class="habit-why">“${esc(g.note)}”</p>` : ""}
-      <div class="fld"><span>Milestones${isNum ? " (auto-complete as you log)" : ""}</span>
+      <div class="fld"><span>Milestones${isNum ? " (auto-complete as the number moves)" : ""}</span>
         ${g.milestones.length ? `<ul class="ms-list">
           ${g.milestones.map(m => `<li class="${m.done ? "done" : ""}"><button class="checkbox sm" data-action="gms-toggle" data-g="${g.id}" data-m="${m.id}" aria-label="Toggle milestone">${I.check}</button><span>${esc(m.text)}${m.target != null && m.target !== "" ? ` <i class="soft">@ ${m.target}${esc(g.unit || "")}</i>` : ""}</span><button class="icon-btn ghost" data-action="gms-del" data-g="${g.id}" data-m="${m.id}" aria-label="Delete milestone">${I.x}</button></li>`).join("")}
-        </ul>` : `<p class="soft small">No milestones yet.</p>`}
+        </ul>` : `<p class="soft small">${isNum ? "No milestones yet — add one and it ticks itself when the number passes it." : "No milestones yet. This goal's bar is the share of them ticked, so it stays at 0% until you add one."}</p>`}
         <button class="btn tiny ghost" data-action="gms-add" data-id="${g.id}">${I.plus}Add milestone</button>
       </div>
-      <div class="fld"><span>Daily actions — habits building this goal</span>
+      <div class="fld"><span>Daily actions — habits building this goal${how === "habits" ? " (these move the bar)" : ""}</span>
         ${linked.length ? `<ul class="goal-habits">${linked.map(h => `<li data-action="habit-open" data-id="${h.id}"><span class="hdot" style="background:${cssVar(h.color, "#6a5ae0")}"></span><b>${esc(h.emoji)} ${esc(h.name)}</b><small class="soft">${habitStreak(h)}🔥 · ${habitCompletion(h, 30)}%</small></li>`).join("")}</ul>` : `<p class="soft small">No habits linked yet.</p>`}
         <button class="btn tiny ghost" data-action="goal-habits" data-id="${g.id}">${I.plus}Link habits</button>
       </div>
@@ -4783,7 +5010,7 @@ function openGoalDetail(id) {
         return `<div class="fld"><span>Progress against the clock</span>
           ${pace ? `<div class="gb-pace ${pace.cls}">
             <span class="gb-pace-bar"><i style="width:${pace.elapsed}%"></i></span>
-            <span>${pace.elapsed}% of the time · ${pace.made}% of the goal — ${esc(pace.txt)}</span>
+            <span>${pace.elapsed}% of the time · ${pace.made}% of the ${pace.noun || "goal"} — ${esc(pace.txt)}</span>
           </div>` : `<p class="soft small">Add a <b>start date</b> as well as a deadline and this can compare the two.</p>`}
           ${mins ? `<p class="soft small">${I.clock} ${estLabel(mins)} of focus sessions have named this goal.</p>` : ""}
         </div>`;
@@ -4796,19 +5023,60 @@ function openGoalDetail(id) {
 }
 function goalFormFields(g) {
   g = g || {};
-  return fld("Title", txt("title", "e.g. Lose 8 kg", g.title || "")) +
-    fld("Emoji", txt("emoji", "🎯", g.emoji || "🎯", false)) +
-    fld("Type", `<select name="type">
-      <option value="outcome" ${g.type === "outcome" ? "selected" : ""}>Number to reach (track progress + chart)</option>
-      <option value="checklist" ${g.type !== "outcome" ? "selected" : ""}>Checklist of milestones</option>
-    </select>`) +
-    `<div class="fld-row">${fld("Start", num("start", g.start || 0, 0, "any"))}${fld("Target", num("target", g.target || 0, 0, "any"))}${fld("Unit", txt("unit", "kg", g.unit || "", false))}</div>` +
-    fld("Direction", `<select name="direction"><option value="down" ${g.direction !== "up" ? "selected" : ""}>Lower is better (lose weight)</option><option value="up" ${g.direction === "up" ? "selected" : ""}>Higher is better (gain / save)</option></select>`) +
+  const m = measureOf(g), how = g.id ? measureHow(g) : "habits";
+  const pick = (name, opts, sel) => `<select name="${name}">${opts.map(([v, l]) =>
+    `<option value="${esc(v)}" ${sel === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+  /* Every block that does not apply is hidden AND disabled by applyMeasureBlocks(), so a field you
+     cannot see can neither block the submit nor smuggle a value into the goal. */
+  const block = (kinds, inner) => `<div data-measure-block="${kinds}">${inner}</div>`;
+  const habitsAvailable = liveHabits();
+  const classes = (state.workout.classes || []);
+
+  return fld("Title", txt("title", "e.g. Read 12 books", g.title || "")) +
+    fld("Emoji", txt("emoji", "\u{1F3AF}", g.emoji || "\u{1F3AF}", false)) +
+
+    /* THE question this form exists to ask. It used to offer "number to reach" or "checklist", and
+       a new goal defaulted to a checklist with no milestones on it — a bar that could not move. */
+    fld("How will this move?", `<select name="how" data-change="goal-measure-how">${MEASURES.map(x =>
+      `<option value="${x.id}" ${how === x.id ? "selected" : ""}>${esc(x.label)}</option>`).join("")}</select>`) +
+
+    block("habits",
+      fld("Days to keep them", num("target", g.target || 30, 1, 1)) +
+      (g.id
+        ? `<p class="soft note">${I.check} Linked habits are managed from the goal's own sheet — <b>Link habits</b> under "Daily actions".</p>`
+        : (habitsAvailable.length
+          ? `<div class="fld"><span>Which habits build it?</span><ul class="link-list">${habitsAvailable.map(h =>
+              `<li><label class="check-inline"><input type="checkbox" name="hlink_${h.id}"> <span>${esc(h.emoji)} ${esc(h.name)}</span></label></li>`).join("")}</ul></div>`
+          : `<p class="soft note">${I.spark} You have no habits yet. Create the goal, add a habit, then link it from the goal's sheet.</p>`))) +
+
+    block("tracker",
+      fld("Which tracker?", pick("mkind", HABIT_SOURCES.map(x => [x.id, x.label]), m.kind)) +
+      fld("Target total", num("target", g.target || 100, 1, "any"))) +
+
+    block("money",
+      fld("Category", pick("mcat", EXPENSE_CATS.map(c => [c, c]), m.cat)) +
+      fld("Currency", pick("mcur", Object.keys(CURRENCIES).map(c => [c, CURRENCIES[c].name || c]), CURRENCIES[m.cur] ? m.cur : defaultCur())) +
+      fld("Is this a budget or a target?", pick("mmode", [["cap", "A cap — I want to stay under it"], ["reach", "A target — I want to reach it"]], m.mode === "reach" ? "reach" : "cap")) +
+      fld("Amount", num("target", g.target || 0, 0, "any"))) +
+
+    block("classes", classes.length
+      ? fld("Which package?", pick("mclass", classes.map(c => [c.id, c.name]), m.classId)) +
+        fld("Sessions to attend", num("target", g.target || 8, 1, 1))
+      : `<p class="soft note">${I.spark} No class packages yet — add one in Workout first.</p>`) +
+
+    block("number",
+      `<div class="fld-row">${fld("Start", num("start", g.start || 0, 0, "any"))}${fld("Target", num("target", g.target || 0, 0, "any"))}${fld("Unit", txt("unit", "kg", g.unit || "", false))}</div>` +
+      fld("Direction", pick("direction", [["down", "Lower is better (lose weight)"], ["up", "Higher is better (gain / save)"]], g.direction === "up" ? "up" : "down"))) +
+
+    block("milestones",
+      `<p class="soft note">${I.check} You'll add the milestones from the goal's own sheet once it exists. The bar is the share of them ticked.</p>`) +
+
     `<div class="fld-row">${
-      fld("Started on <small class=\"soft\">— optional</small>", `<input type="date" name="startedOn" value="${esc(g.startedOn || "")}">`)}${
+      fld("Started on", `<input type="date" name="startedOn" value="${esc(g.startedOn || todayIso())}">`)}${
       fld("Deadline <small class=\"soft\">— optional</small>", `<input type="date" name="deadline" value="${g.deadline || ""}">`)
     }</div>` +
-    `<p class="soft note">${I.spark} Fill in <b>both</b> dates and the Goals page can compare how much of the time has gone against how much of the goal is done. Leave either blank and it stays quiet rather than guessing.</p>` +
+    /* Every fed measure counts over [startedOn, today], so this date is no longer decoration */
+    `<p class="soft note">${I.spark} <b>Started on</b> is the day this goal starts counting from. Add a <b>deadline</b> too and the Goals page can compare the two things it actually knows: how much of the time has gone, and how much of the goal is done.</p>` +
     fld("Priority", `<select name="priority">${Object.keys(PRIORITY).map(k => `<option value="${k}" ${(g.priority || "med") === k ? "selected" : ""}>${PRIORITY[k].label}</option>`).join("")}</select>`) +
     fld("Tags <small class=\"soft\">— comma separated</small>", txt("tags", "health, career", (g.tags || []).join(", "), false)) +
     fld("Status", `<select name="status">
@@ -4816,7 +5084,42 @@ function goalFormFields(g) {
       <option value="paused" ${g.status === "paused" ? "selected" : ""}>Paused — keep it, hide it for now</option>
       <option value="done" ${g.status === "done" ? "selected" : ""}>Done — archived</option>
     </select>`) +
-    fld("Why / note", txt("note", "your reason…", g.note || "", false));
+    fld("Why / note", txt("note", "your reason\u2026", g.note || "", false));
+}
+/* Show only the fields the chosen measure needs. Hiding alone is not enough: a hidden `required`
+   input blocks the submit with an error nobody can see, and a hidden value would still be posted —
+   so the fields that do not apply are disabled, which drops them from FormData entirely. */
+function applyMeasureBlocks(root, how) {
+  if (!root) return;
+  root.querySelectorAll("[data-measure-block]").forEach(b => {
+    const on = b.dataset.measureBlock.split(" ").includes(how);
+    b.hidden = !on;
+    b.querySelectorAll("input, select, textarea").forEach(i => { i.disabled = !on; });
+  });
+}
+/* Read the measure off the form, trusting nothing: an id that names no tracker, category, currency
+   or package is dropped rather than stored for goalCurrent() to puzzle over later. */
+function measureFromForm(f) {
+  const how = MEASURES.some(x => x.id === f.how) ? f.how : "milestones";
+  return {
+    how,
+    kind:    how === "tracker" && HABIT_SOURCES.some(x => x.id === f.mkind) ? f.mkind : "",
+    cat:     how === "money" && EXPENSE_CATS.includes(f.mcat) ? f.mcat : "",
+    cur:     how === "money" && CURRENCIES[f.mcur] ? f.mcur : "",
+    classId: how === "classes" && classById(f.mclass) ? f.mclass : "",
+    mode:    how === "money" && f.mmode === "cap" ? "cap" : "reach",
+  };
+}
+/* A fed goal counts in its feed's own unit — days, sessions, pages — so there is nothing to retype */
+function measureUnit(ms, fallback) {
+  if (ms.how === "habits") return "days";
+  if (ms.how === "classes") return "sessions";
+  if (ms.how === "money") return "";
+  if (ms.how === "tracker") {
+    const src = HABIT_SOURCES.find(x => x.id === ms.kind);
+    return ms.kind === "workout" ? "sessions" : ((src && src.unit) || "");
+  }
+  return fallback || "";
 }
 function openGoalHabits(id) {
   const g = state.goals.find(x => x.id === id); if (!g) return;
@@ -8172,11 +8475,11 @@ const ACTIONS = {
       null,
       () => members.forEach(hid => { const h = state.habits.find(x => x.id === hid); if (h) h.groupId = id; }));
   },
-  "goal-add": () => formModal("New goal", goalFormFields(), "goal-add"),
+  "goal-add": () => { formModal("New goal", goalFormFields(), "goal-add"); applyMeasureBlocks($("#modal form"), "habits"); },
   "goal-log": (el) => { const g = state.goals.find(x => x.id === el.dataset.id); if (g) formModal(`Log ${esc(g.unit || "value")} · ${esc(g.title)}`, fld(`Current ${esc(g.unit || "value")}`, num("value", goalCurrent(g), 0, "any")) + `<input type="hidden" name="gid" value="${g.id}">`, "goal-log"); },
   "goal-habits": (el) => openGoalHabits(el.dataset.id),
   "goal-open": (el) => openGoalDetail(el.dataset.id),
-  "goal-edit": (el) => { const g = state.goals.find(x => x.id === el.dataset.id); formModal("Edit goal", goalFormFields(g) + `<input type="hidden" name="id" value="${g.id}">`, "goal-edit"); },
+  "goal-edit": (el) => { const g = state.goals.find(x => x.id === el.dataset.id); if (!g) return; formModal("Edit goal", goalFormFields(g) + `<input type="hidden" name="id" value="${g.id}">`, "goal-edit"); applyMeasureBlocks($("#modal form"), measureHow(g)); },
   "goal-del": (el) => {
     const id = el.dataset.id;
     const linked = state.habits.filter(h => (h.goalIds || []).includes(id)).map(h => h.id);
@@ -8989,8 +9292,41 @@ const SUBMITS = {
   "quote-add": (f) => { const q = String(f.text || "").trim().slice(0, 160); if (q && !state.quotes.includes(q)) state.quotes.push(q); },
   "group-add": (f) => { if (f.name) state.groups.push(born({ id: uid(), name: f.name, emoji: f.emoji || "\u{1F94B}", color: f.color || "#6a5ae0", start: f.start || "", days: Math.max(0, +f.days || 0), order: (state.groups.length ? Math.max(...state.groups.map(g => g.order || 0)) + 1 : 0) })); },
   "group-edit": (f) => { const g = groupById(f.id); if (g && f.name) { g.name = f.name; g.emoji = f.emoji || g.emoji; g.color = f.color || g.color; g.start = f.start || ""; g.days = Math.max(0, +f.days || 0); } },
-  "goal-add": (f) => { state.goals.push(born({ id: uid(), title: f.title, emoji: f.emoji || "🎯", type: f.type || "checklist", unit: f.unit || "", direction: f.direction || "down", start: +f.start || 0, target: +f.target || 0, startedOn: f.startedOn || todayIso(), deadline: f.deadline || "", note: f.note || "", priority: PRIORITY[f.priority] ? f.priority : "med", status: ["active", "paused", "done"].includes(f.status) ? f.status : "active", tags: parseTags(f.tags), progress: [], habitIds: [], milestones: [] })); touch("goal", state.goals[state.goals.length - 1].id, "Goal created"); },
-  "goal-edit": (f) => { const g = state.goals.find(x => x.id === f.id); if (g) { g.title = f.title; g.emoji = f.emoji || g.emoji; g.type = f.type || "checklist"; g.unit = f.unit || ""; g.direction = f.direction || "down"; g.start = +f.start || 0; g.target = +f.target || 0; g.startedOn = f.startedOn || ""; g.deadline = f.deadline || ""; g.note = f.note || ""; g.tags = parseTags(f.tags); if (PRIORITY[f.priority]) g.priority = f.priority; if (["active", "paused", "done"].includes(f.status)) g.status = f.status; syncGoalMilestones(g); } },
+  "goal-add": (f) => {
+    const ms = measureFromForm(f), id = uid();
+    state.goals.push(born({ id, title: f.title, emoji: f.emoji || "\u{1F3AF}",
+      /* kept in step with `measure` so a save opened by an older build still behaves sanely */
+      type: ms.how === "milestones" ? "checklist" : "outcome",
+      measure: ms, unit: measureUnit(ms, f.unit),
+      direction: RISING.includes(ms.how) ? "up" : (f.direction === "up" ? "up" : "down"),
+      start: RISING.includes(ms.how) ? 0 : (+f.start || 0), target: +f.target || 0,
+      startedOn: f.startedOn || todayIso(), deadline: f.deadline || "", note: f.note || "",
+      priority: PRIORITY[f.priority] ? f.priority : "med",
+      status: ["active", "paused", "done"].includes(f.status) ? f.status : "active",
+      tags: parseTags(f.tags), progress: [], milestones: [] }));
+    /* the habits ticked on the create form, linked in the one place links live: habit.goalIds */
+    if (ms.how === "habits") Object.keys(f).forEach(k => {
+      if (!k.startsWith("hlink_")) return;
+      const h = state.habits.find(x => x.id === k.slice(6));
+      if (h) { h.goalIds = h.goalIds || []; if (!h.goalIds.includes(id)) h.goalIds.push(id); }
+    });
+    touch("goal", id, "Goal created");
+  },
+  "goal-edit": (f) => {
+    const g = state.goals.find(x => x.id === f.id); if (!g) return;
+    const ms = measureFromForm(f);
+    g.title = f.title; g.emoji = f.emoji || g.emoji;
+    g.measure = ms; g.type = ms.how === "milestones" ? "checklist" : "outcome";
+    g.unit = measureUnit(ms, f.unit);
+    g.direction = RISING.includes(ms.how) ? "up" : (f.direction === "up" ? "up" : "down");
+    g.start = RISING.includes(ms.how) ? 0 : (+f.start || 0);
+    g.target = +f.target || 0;
+    g.startedOn = f.startedOn || ""; g.deadline = f.deadline || ""; g.note = f.note || "";
+    g.tags = parseTags(f.tags);
+    if (PRIORITY[f.priority]) g.priority = f.priority;
+    if (["active", "paused", "done"].includes(f.status)) g.status = f.status;
+    syncGoalMilestones(g);
+  },
   "goal-log": (f) => { const g = state.goals.find(x => x.id === f.gid); if (g) { g.progress.push({ date: todayIso(), value: +f.value || 0 }); syncGoalMilestones(g); touch("goal", g.id, `Logged ${+f.value || 0}${g.unit ? " " + g.unit : ""}`); addXp(5, "Progress logged"); } },
   "gms-add": (f) => { const g = state.goals.find(x => x.id === f.gid); if (g) g.milestones.push({ id: uid(), text: f.text, done: false }); },
   "health-goals": (f) => { state.health.goals = { steps: +f.steps, water: +f.water, sleep: +f.sleep }; },
@@ -9317,6 +9653,7 @@ const SUBMITS = {
 
 /* changes (inputs) */
 const CHANGES = {
+  "goal-measure-how": (el) => applyMeasureBlocks(el.closest("form"), el.value),
   "sleep-set": (el) => { const d = dayCursor("health"); const l = state.health.log[d] = healthOn(d); l.sleep = clamp(+el.value || 0, 0, 24); save(); render(); },
   "habit-note": (el) => { const h = state.habits.find(x => x.id === el.dataset.id); if (h) { const e = ensureHabitEntry(h, dayCursor("habits")); e.note = el.value.slice(0, 4000); save(); } },
   "habit-goal-toggle": (el) => { const h = state.habits.find(x => x.id === el.dataset.h); if (h) { h.goalIds = h.goalIds || []; const i = h.goalIds.indexOf(el.dataset.g); if (el.checked && i < 0) h.goalIds.push(el.dataset.g); else if (!el.checked && i >= 0) h.goalIds.splice(i, 1); save(); } },

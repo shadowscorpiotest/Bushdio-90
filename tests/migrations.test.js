@@ -173,6 +173,28 @@ async function run() {
     chk("goal progress survives", (r.goalProgress || []).length === 1 && r.goalProgress[0].value === 86);
     chk("XP survives", r.xp === 640, String(r.xp));
 
+    /* --- schema 28: a goal's progress can be read from the data you already log --- */
+    section("Schema 28 \u2014 goals gain a `measure` without changing what they already show");
+    const m28 = await page.evaluate((old) => {
+      /* the suite above restores the live state, so walk the fixture again here */
+      const a = migrate(JSON.parse(JSON.stringify(old)));
+      const prev = state; state = a;
+      const g = a.goals.find(x => x.id === "g1");
+      const out = { measure: g.measure, how: measureHow(g), habitIdsGone: !("habitIds" in g),
+        cur: goalCurrent(g), pct: goalProgress(g).pct, ms: Array.isArray(g.milestones),
+        pr: Array.isArray(g.progress) };
+      state = prev;
+      return out;
+    }, OLD_SAVE);
+    chk("the goal gains a measure", !!m28.measure && typeof m28.measure === "object", JSON.stringify(m28.measure));
+    /* this goal was `type: "outcome"`, a weight logged by hand \u2014 it must stay exactly that */
+    chk("...read from the old `type`, so it still moves the way it did", m28.how === "number", m28.how);
+    chk("...with the value it already had \u2014 86", m28.cur === 86, String(m28.cur));
+    chk("...and the percentage it already showed \u2014 88 \u2192 86 of an 8 kg span is 25%",
+      m28.pct === 25, String(m28.pct));
+    chk("the dead `habitIds` field is dropped", m28.habitIdsGone);
+    chk("milestones and progress are guaranteed arrays", m28.ms && m28.pr);
+
     section("Refusals and guards");
     const guards = await page.evaluate(() => {
       let tooNew = "";
