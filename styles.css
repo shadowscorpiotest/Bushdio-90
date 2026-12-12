@@ -19,6 +19,7 @@
   --brand-soft: #efedfd;
   --good: #0ca30c;
   --danger: #d03b3b;
+  --bad: #d03b3b;             /* alias: six rules already read var(--bad) */
   --heat-0: #ededf4;
   --shadow: 0 1px 2px rgba(26, 26, 43, .04), 0 8px 24px -12px rgba(26, 26, 43, .12);
   --shadow-lg: 0 24px 60px -24px rgba(26, 26, 43, .28);
@@ -735,6 +736,18 @@ input[type="color"] { width: 100%; height: 42px; border: 1px solid var(--line); 
 .goal-num-meta { display: flex; flex-direction: column; gap: 3px; text-align: right; }
 .goal-num-meta small { display: inline-flex; align-items: center; gap: 5px; justify-content: flex-end; }
 .goal-num-meta svg { width: 13px; height: 13px; }
+/* The one line that says what moves this bar. It is the answer to "how do I work with it?", so it
+   sits directly under the bar rather than in a tooltip, and wraps instead of truncating. */
+.goal-how { display: flex; align-items: flex-start; gap: 7px; margin: 10px 0 2px;
+  font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.goal-how svg { width: 15px; height: 15px; flex: none; margin-top: 1px; color: var(--brand); }
+.goal-how.warn { color: #d9730d; }
+.goal-how.warn svg { color: currentColor; }
+/* A cap reads as words, not a big number: "over by $20" must not look like a score. */
+.goal-cap { font-size: 17px; font-weight: 700; line-height: 1.3; }
+.goal-cap.ok { color: var(--good); }
+.goal-cap.warn { color: #d9730d; }
+.goal-cap.err { color: var(--danger); }
 .goal-habits { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
 .goal-habits li { display: flex; align-items: center; gap: 9px; padding: 8px 6px; border-radius: 10px; cursor: pointer; }
 .goal-habits li:hover { background: var(--surface-2); }
@@ -1085,6 +1098,10 @@ li.done .checkbox { animation: checkPop .3s ease; }
    can think. */
 .fld textarea { min-height: 132px; resize: vertical; line-height: 1.55; }
 .fld-row { display: flex; gap: 10px; }
+/* a flex item will not shrink below its intrinsic width without this, which pushed the second
+   date input's calendar button past the edge of the sheet at phone width */
+.fld-row > .fld { min-width: 0; flex: 1; }
+.fld-row input { width: 100%; min-width: 0; }
 .avatar-pick { display: flex; flex-wrap: wrap; gap: 6px; }
 .avatar-pick input { position: absolute; opacity: 0; pointer-events: none; }
 .avatar-pick span {
